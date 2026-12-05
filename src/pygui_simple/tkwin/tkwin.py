@@ -109,16 +109,27 @@ class tkWin(Window):
         Returns:
             None
         """
+        root = self._win
+        original_state = root.state()  # 记录是否是 withdrawn/iconic 等
+        original_alpha = root.attributes("-alpha")
+
+        root.attributes('-alpha', 0)   # 完全透明，避免视觉干扰
+        root.state('zoomed')           # 最大化到工作区
+        root.update()                  # 立即处理待办事件，确保尺寸已更新
+
         # 获取屏幕宽度和高度
-        sw = self._win.winfo_screenwidth()
-        sh = self._win.winfo_screenheight()
+        sw = root.winfo_width()
+        sh = root.winfo_height()
 
         # 计算中心坐标
         cen_x = int((sw - width) / 2)
         cen_y = int((sh - height) / 2)
 
         # 设置窗口大小并居中
+        root.state(original_state)
         self.movie_window(cen_x, cen_y, width, height)
+        root.update()
+        root.attributes('-alpha', original_alpha)
 
     def show_info(self, title: str = "", message: str = ""):
         _ = tkMessageBox.showinfo(title, message)
