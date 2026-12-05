@@ -145,6 +145,13 @@ class DialogCtrl(Dialog):
         except tk.TclError:
             _ = self._topctrl.after(10, self._main_judge)
 
+    @override
+    def process_message(self, idmsg: str, **kwargs: object):
+        if self._alive:
+            kwargs.update(self._extral_msg)
+            return super().process_message(idmsg, **kwargs)
+        return None
+
     def _before_close(self, **_: object):
         return True, ""
 
