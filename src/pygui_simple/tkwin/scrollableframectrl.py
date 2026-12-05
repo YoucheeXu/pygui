@@ -238,8 +238,10 @@ class ScrollableFrameCtrl(tkControl):
 class tkScrollableFrameCtrl(ScrollableFrameCtrl):
     def __init__(self, parent: Widget, ctrl_cfg: et.Element, owner: WinBasic):
         attr_dict = ctrl_cfg.attrib
+        width = int(attr_dict["Width"])
+        height = int(attr_dict["Height"])
         options: dict[str, Any] = {}
         if "options" in attr_dict:
             options = eval(attr_dict["options"])
 
-        super().__init__(parent, **options)
+        super().__init__(parent, width=width, height=height, **options)
