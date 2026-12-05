@@ -44,17 +44,6 @@ class tkWin(Window):
 
         exit_window = partial(self.exit)
         self._win.protocol("WM_DELETE_WINDOW", exit_window)
-        # 注册（绑定）窗口变动事件
-        _ = self._win.bind('<Configure>', self._on_winresize)
-        _ = self._win.bind_all("<KeyPress>", self._on_keypress)
-        # _ = self._win.bind_all("<MouseWheel>", self._on_mousewheel)
-        # self._win.bind("<Motion>", self._motion)
-        # self._win.bind("<Button-1>", self._mouseclicked)
-        # self._win.columnconfigure(0, weight=1)
-        # self._win.rowconfigure(0, weight=1)
-
-        # self._mousex: int = 0
-        # self._mousey: int = 0
 
         if xmlfile:
             self.title(self._title)
@@ -183,6 +172,20 @@ class tkWin(Window):
         shift = state & 0x0001
         # alt = state & 0x0008 | state & 0x0080
         _ = self.process_message("KeyPress", key=event.keysym, ctrl=ctrl, shift=shift)
+
+    @override
+    def watch_event(self, event: str, msg: str | None = None):
+        match event:
+            case "WindowResize":
+                _ = self._win.bind("<Configure>", self._on_winresize)
+            case "KeyPress":
+                _ = self._win.bind_all("<KeyPress>", self._on_keypress)
+            case _:
+                idmsg = f"Global{event[1:-1]}"
+                def handler(event: tk.Event):
+                    if self._owner:
+                        _ = self._owner.process_message(idmsg, event=event)
+                _ = self._win.bind(event, handler)
 
     def exit(self, **_: object):
         res = tkMessageBox.askquestion(
