@@ -18,9 +18,27 @@ class Widget:
     _handles_child_creation: bool = False
 
     def __init__(self, parent: Widget | None = None, ctrl_cfg: et.Element | None = None,
-            owner: WinBasic | None = None):
+            owner: Container | None = None):
+        self._idself: str = ""
+        self._owner: Container | None = owner
         self._control: object = None
         self._level: int = -1
+
+    @property
+    def idself(self):
+        return self._idself
+
+    @idself.setter
+    def idself(self, val: str):
+        self._idself = val
+
+    @property
+    def owner(self):
+        return self._owner
+
+    @owner.setter
+    def owner(self, val: Container):
+        self._owner = val
 
     @property
     def control(self):
@@ -41,6 +59,15 @@ class Widget:
     @level.setter
     def level(self, val: int):
         self._level = val
+
+    def watch_event(self, event: str, msg: str | None = None):  # pyright: ignore[reportUnusedParameter]
+        """ Watch for a event, send the given message to owner on trigger.
+
+        Args:
+            event (str): Tk event sequence (e.g. "<Button-1>")
+            msg (str): message id, when event was trigger, it will be posted to owner
+        """
+        pass  # noqa: PIE790
 
 W = TypeVar("W", bound=Widget)
 
@@ -176,20 +203,11 @@ class Container(Widget, metaclass=abc.ABCMeta):
     # We initialize with an empty dict as a placeholder; __init_subclass__ will replace it for each subclass
     _handlers: ClassVar[dict[str, list[str]]] = {}
     def __init__(self, owner: Container | None = None):
-        super().__init__()
+        super().__init__(None, None, owner)
         self._eventhandler_dict: dict[str, list[EventHanlder]] = {}
         self._msgs_hanlders: list[tuple[int, list[str], EventsHanlder]] = []
-        self._owner: Container | None = owner
 
         self._idctrl_dict: OrderedDict[str, Widget] = OrderedDict()
-
-    @property
-    def owner(self):
-        return self._owner
-
-    @owner.setter
-    def owner(self, val: Container):
-        self._owner = val  
 
     def __init_subclass__(cls, **kwargs: object):
         """ Special class method: automatically invoked once when a subclass of Container is defined.
@@ -388,6 +406,8 @@ class WinBasic(Container, metaclass=abc.ABCMeta):
         if widget_cls := WidgetRegistry.get(tag):
             ctrl = widget_cls(parent, ctrl_cfg, owner)
             ctrl.level = level
+            ctrl.idself = idctrl
+            ctrl.owner = owner
         else:
             raise KeyError(f"{tag}: unknown Control")
 
@@ -478,7 +498,6 @@ class Window(WinBasic, metaclass=abc.ABCMeta):
     @abc.abstractmethod
     def go(self):
         pass
-
 
 class Dialog(WinBasic, metaclass=abc.ABCMeta):
     def __init__(self, title: str, width: int, height: int):

@@ -28,7 +28,6 @@ class PicsListviewCtrl(tkControl):
         super().__init__(ctrl)
         self._image_group: list[LabelFrameCtrl] = []
         self._imagepanel_llist: list[list[ImagePanelCtrl]] = []
-        self._owner: WinBasic = owner
         self._num_column: int = int(attr_dict["num_column"])
         self._pic_size: int = int(attr_dict["pic_size"])
         self._app_path: str = owner.path
@@ -52,12 +51,14 @@ class PicsListviewCtrl(tkControl):
         frame = LabelFrameCtrl(self, f"btnItem{title}")
         frame.level = self.level+1
         imagepanel_list: list[ImagePanelCtrl] = []
+        assert self._owner is not None
+        owner = cast(WinBasic, self._owner)
         for i, imagefile in enumerate(imagefile_list):
             imagefile = os.path.join(self._app_path, imagefile)
-            ctrl_cfg = self._owner.create_xml("ImagePanel", 
+            ctrl_cfg = owner.create_xml("ImagePanel", 
                 {"image": imagefile, 
                 "options": f"{{'height': {self._pic_size}, 'width': {self._pic_size}}}"})
-            image_panel = ImagePanelCtrl(frame, ctrl_cfg, self._owner)
+            image_panel = ImagePanelCtrl(frame, ctrl_cfg, owner)
             image_panel.level = self.level+2
             image_panel_ctrl = image_panel.control
             image_panel_ctrl.grid(row=i // self._num_column, column=i % self._num_column,
@@ -79,6 +80,7 @@ class PicsListviewCtrl(tkControl):
         _ = old_imagepanle.configure(highlightthickness=0)
         imagepanel = self._imagepanel_llist[self._grp_seld][self._idx_seld]
         _ = imagepanel.configure(highlightbackground="blue", highlightthickness=2)
+        assert self._owner is not None
         _ = self._owner.process_message(self._idctrl, event="clicked",
             group=self._grp_seld, index=self._idx_seld)
 

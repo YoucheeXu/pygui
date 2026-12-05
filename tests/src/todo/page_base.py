@@ -47,7 +47,3 @@ class BaseTodoPage(PageCtrl, metaclass=ABCMeta):
         self._todos_data = val
         # pv(self._todos_data)
 
-    @override
-    def show(self):
-        self.refresh()
-        super().show()

@@ -36,7 +36,6 @@ class tkButtonCtrl(ButtonCtrl):
 
         tooltip = attr_dict.get("tooltip", "")
         super().__init__(parent, text=text, tooltip=tooltip)
-        self._owner: WinBasic = owner
         _ = super().configure(command=self._btn_clicked, **options)
 
         self._idctrl: str = ""
@@ -48,6 +47,7 @@ class tkButtonCtrl(ButtonCtrl):
             raise RuntimeError("No id")
 
     def _btn_clicked(self):
+        assert self._owner is not None
         btn = self.control
         _ = self._owner.process_message(self._idctrl,
             mousepos=(btn.winfo_rootx(), btn.winfo_rooty()))

@@ -83,6 +83,32 @@ class ScrollableFrameCtrl(tkControl):
     def control(self):
         return cast(tk.Frame, self._control)
 
+
+    @override
+    def watch_event(self, event: str, msg: str | None = None):
+        event_list = event.split("-")
+        ctrl_id = event_list[-1]
+        match ctrl_id:
+            case "canvas":
+                ctrl = self._canvas
+            case "inner_frame":
+                ctrl = self._inner_frame
+            case "outter_frame":
+                ctrl =self._outter_frame
+            case "vscrollbar":
+                ctrl = self._vscrollbar
+            case "hscrollbar":
+                ctrl = self._hscrollbar
+            case _:
+                raise KeyError(f"Unkonw {ctrl_id}")
+
+        event = event[: -(len(ctrl_id)+1)]
+        idmsg = msg if msg else self._idself
+        def handler(event: tk.Event):
+            if self._owner:
+                _ = self._owner.process_message(idmsg, id=self._idself, event=event)
+        _ = ctrl.bind(event, handler)
+
     def _bind_scroll_events(self, widget: tk.Widget):
         """ 为单个控件绑定所有必要的滚动事件"""
         if self._os_type == "Linux":

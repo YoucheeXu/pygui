@@ -63,9 +63,9 @@ class TodoTab(Container):
 
         tudu_tab = self._app.get_control("tabTodo")
         # self._pages["TodayTodo"] = TodayTodoPage(tudu_tab, self._app, "Today")
-        self._today_page: TodayTodoPage = TodayTodoPage(tudu_tab, self._app, "Today")
+        self._today_page: TodayTodoPage = TodayTodoPage(tudu_tab, self, "Today")
         self._pages["TodayTodo"] = self._today_page
-        self._pages["Project"] = ProjectPage(tudu_tab, self._app, "Project")
+        self._pages["Project"] = ProjectPage(tudu_tab, self, "Project")
 
         parent = cast(FrameCtrl, self._app.get_control("tabTodo")).control
         for page in self._pages.values():
@@ -77,27 +77,30 @@ class TodoTab(Container):
 
         self._main_pages_frame: tk.Frame = cast(FrameCtrl, self._app.get_control("frmMainTodo")).control
 
-        frame = cast(tk.Frame, cast(tkControl, self._app.get_control("frmTodayTodo")).control)
-        _ = frame.bind("<Button-1>", lambda e: self._show_page("TodayTodo"))
+        frm_today = self._app.get_control("frmTodayTodo")
+        frm_today.watch_event("<Button-1>")
+
+        frm_project = self._app.get_control("frmProject")
+        frm_project.watch_event("<Button-1>")
 
         self._editdlg_cfg: et.Element = self._app.read_customctrlcfg("resources\\EditTodoDlg.xml")
 
     def _open(self, db_path: str):
-        """_summary_
+        """ _summary_
         Args:
             db_path (type): _description_
         """
         _ =  self._todos_db.open(db_path)
 
     def new_todos(self, db_path: str):
-        """_summary_
+        """ _summary_
         Args:
             db_path (type): _description_
         """
         _ = self._open(db_path)
 
     def open_todos(self, db_path: str):
-        """_summary_
+        """ _summary_
         Args:
             db_path (type): _description_
         """
@@ -202,13 +205,13 @@ class TodoTab(Container):
 
         return True
 
-    @on_message("lblTitleToday", "lblNumberToday")
+    @on_message("lblTitleToday", "lblNumberToday", "frmTodayTodo")
     def on_show_todaypage(self, **_: object):
         self._show_page("TodayTodo")
 
         return True
 
-    @on_message("lblTitleProject", "lblNumberProject")
+    @on_message("lblTitleProject", "lblNumberProject", "frmProject")
     def on_show_projectpage(self, **_: object):
         self._show_page("Project")
 

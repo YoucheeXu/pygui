@@ -379,7 +379,6 @@ class SlideSwitchCtrl(tkControl):
 @WidgetRegistry.register("SlideSwitch")
 class tkSlideSwitchCtrl(SlideSwitchCtrl):
     def __init__(self, parent: Widget, ctrl_cfg: et.Element, owner: WinBasic):
-        self._owner: WinBasic = owner
         attr_dict = ctrl_cfg.attrib
         options: dict[str, Any] = {}
         if "options" in attr_dict:
@@ -402,5 +401,6 @@ class tkSlideSwitchCtrl(SlideSwitchCtrl):
 
     @override
     def on_state_changed(self, state: bool):
+        assert self._owner is not None
         _ = self._owner.process_message(self._idctrl, event="Changed", val=state)
         return super().on_state_changed(state)

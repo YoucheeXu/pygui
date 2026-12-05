@@ -548,9 +548,8 @@ class tkScrollPickerCtrl(tkControl):
         else:
             raise RuntimeError("No id")
 
-        self._owner: WinBasic = owner
-
     def on_val_change(self, val: object):
+        assert self._owner is not None
         _ = self._owner.process_message(self._idctrl, event="SelectValue", val=val)
 
 @WidgetRegistry.register("TimeScrollPicker")
@@ -563,7 +562,6 @@ class tkTimeScrollPickerCtrl(TimeScrollPickerCtrl):
 
         super().__init__(parent, **options)
 
-        self._owner: WinBasic = owner
         if "id" in attr_dict:
             self._idctrl: str = attr_dict["id"]
         else:
@@ -571,5 +569,6 @@ class tkTimeScrollPickerCtrl(TimeScrollPickerCtrl):
 
     @override
     def on_time_change(self, time: datetime.time):
+        assert self._owner is not None
         _ = self._owner.process_message(self._idctrl, event="SelectTime", val=time)
         return super().on_time_change(time)

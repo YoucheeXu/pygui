@@ -30,7 +30,6 @@ class RadioButtonGroupCtrl(tkControl):
         # self._var_val: tk.IntVar = tk.IntVar()
         self._vartext: str = "_var" + text.replace(" ", "_")
         self._app: WinBasic = owner
-        self._owner: WinBasic = owner
         # pv(options)
         _ = self.configure(text=text, **options)
         # self._radbutton_lst: list[ttk.Radiobutton] = []

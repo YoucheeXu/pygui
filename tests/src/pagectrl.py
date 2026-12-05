@@ -7,15 +7,15 @@ from typing import cast, override
 
 from pygui_simple.tkwin.framectrl import FrameCtrl
 from pygui_simple.tkwin.scrollableframectrl import ScrollableFrameCtrl
-from pygui_simple.winbasic import Widget, WinBasic
+from pygui_simple.winbasic import Widget, WinBasic, on_message
 
 
 class PageCtrl(WinBasic):
     def __init__(self, parent: Widget, title: str, owner: WinBasic, *, width: int = 0, **kwargs: object):
         self._main_frame: FrameCtrl = FrameCtrl(parent, width=width)
-        self._ctrl: tk.Widget = cast(tk.Widget, self._main_frame.control)
+        self._ctrl: tk.Frame = self._main_frame.control
 
-        super().__init__(owner.path)
+        super().__init__()
 
         self._title: str = title
         self._owner = owner  # pyright: ignore[reportUnannotatedClassAttribute]
@@ -70,20 +70,16 @@ class PageCtrl(WinBasic):
         # -------------------------- Page Content Frame (FILLS ALL REMAINING SPACE) -----------
         self._content_frame: FrameCtrl = FrameCtrl(self._main_frame, bg="#ecf0f1")
         self._scrollable_frame: ScrollableFrameCtrl = ScrollableFrameCtrl(self._content_frame, width=width)
-        # self._scrollable_frame: FrameCtrl = FrameCtrl(self._main_frame, width=380, height=800)
-        _ = self._scrollable_frame._inner_frame.config(bg="#F5F5F7")
-        _ = cast(tk.Frame, self._scrollable_frame.control).config(bg="#F5F5F7")
-        self._scrollable_frame._outter_frame.pack(fill="both", expand=True, padx=0, pady=0)
-        cast(tk.Widget, self._content_frame.control).grid(row=1, column=0, sticky="nsew", padx=2, pady=2)
+        self._scrollable_frame.owner = self
+        _ = self._scrollable_frame.control.config(bg="#F5F5F7")
+        self._scrollable_frame.assemble({"layout": "pack", "pack": "{'fill':'both', 'expand':True, 'padx':0, 'pady':0}"})
+        self._content_frame.control.grid(row=1, column=0, sticky="nsew", padx=2, pady=2)
 
-        _ = self._scrollable_frame._canvas.bind("<Button-1>", self._on_global_click)
+        self._scrollable_frame.watch_event("<Button-1>-canvas", "global_click")
 
         self._construct_children()
 
     def _go_back(self, event: tk.Event):
-        pass
-
-    def _on_global_click(self, event: tk.Event):
         pass
 
     def _construct_children(self):
@@ -124,6 +120,10 @@ class PageCtrl(WinBasic):
     def refresh_content(self):
         canvas = self._scrollable_frame._canvas
         _ = canvas.configure(scrollregion=canvas.bbox("all"))
+
+    @on_message("global_click")
+    def _on_global_click(self, **kwargs: object):  # pyright: ignore[reportUnusedParameter]
+        return True
 
     @override
     def destroy(self, **kwargs: object):

@@ -513,7 +513,6 @@ class tkCalendarCtrl(CalendarCtrl):
 
         super().__init__(parent, **options)
 
-        self._owner: WinBasic = owner
         if "id" in attr_dict:
             self._idctrl: str = attr_dict["id"]
         else:
@@ -521,5 +520,6 @@ class tkCalendarCtrl(CalendarCtrl):
 
     @override
     def on_date_changed(self, date: datetime.date):
+        assert self._owner is not None
         _ = self._owner.process_message(self._idctrl, event="select_date", val=date)
         return super().on_date_changed(date)
