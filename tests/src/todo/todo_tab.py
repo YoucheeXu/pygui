@@ -7,9 +7,6 @@ import tkinter as tk
 import xml.etree.ElementTree as et
 from typing import cast, override
 
-from pygui_simple.tkwin.tkcontrol import tkControl
-from pygui_simple.winbasic import Container, WinBasic, on_message
-
 from src.action_sys import ActTyp
 from src.database.time_database import TimeDatabase
 from src.database.time_database_type import (
@@ -28,6 +25,10 @@ from src.todo.todo_type import (
     TodoData,
     TodosDict,
 )
+
+from pygui_simple.tkwin.framectrl import FrameCtrl
+from pygui_simple.tkwin.tkcontrol import tkControl
+from pygui_simple.winbasic import Container, WinBasic, on_message
 
 
 class TodoTab(Container):
@@ -66,7 +67,7 @@ class TodoTab(Container):
         self._pages["TodayTodo"] = self._today_page
         self._pages["Project"] = ProjectPage(tudu_tab, self._app, "Project")
 
-        parent = cast(tk.Frame, cast(tkControl, self._app.get_control("tabTodo")).control)
+        parent = cast(FrameCtrl, self._app.get_control("tabTodo")).control
         for page in self._pages.values():
             # page.frame.grid(row=0, column=0, sticky="nsew")
             page.assemble({"layout": "grid",
@@ -74,7 +75,7 @@ class TodoTab(Container):
         _ = parent.grid_rowconfigure(0, weight=1)
         _ = parent.grid_columnconfigure(0, weight=1)
 
-        self._main_pages_frame: tk.Frame = cast(tk.Frame, cast(tkControl, self._app.get_control("frmMainTodo")).control)
+        self._main_pages_frame: tk.Frame = cast(FrameCtrl, self._app.get_control("frmMainTodo")).control
 
         frame = cast(tk.Frame, cast(tkControl, self._app.get_control("frmTodayTodo")).control)
         _ = frame.bind("<Button-1>", lambda e: self._show_page("TodayTodo"))
@@ -229,6 +230,7 @@ class TodoTab(Container):
         _ = self._todos_db.add_reminder(tid, 0, **reminderdata)
         tudu = cast(TodoData, kwargs['tododata'])
         self._todos[tid] = tudu
+
         return tid
 
     @on_message("ModifyTodo")

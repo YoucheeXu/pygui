@@ -49,7 +49,7 @@ class DialogCtrl(Dialog):
 
         # Initialize hidden top-level window
         self._top = tkWM[tk.Toplevel](tk.Toplevel(self._master))
-        self._topctrl: tk.Toplevel = cast(tk.Toplevel, self._top.control)
+        self._topctrl: tk.Toplevel = self._top.control
         self._topctrl.withdraw()
 
         # Main container frame

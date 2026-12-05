@@ -2,12 +2,12 @@ import datetime
 import tkinter as tk
 from tkinter import messagebox
 
-from pygui_simple.winbasic import Container
 from pyutilities_simple.logit import pv
-
 from src.database.time_database_type import reminder2str, time2str
 from src.roundcheckbutton import RoundCheckbutton
 from src.todo.todo_type import COLORS, FONT_CONFIG, SWIPE_CONFIG, Todo
+
+from pygui_simple.winbasic import Container
 
 
 class TodoItem:

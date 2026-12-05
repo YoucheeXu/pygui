@@ -202,6 +202,11 @@ class ScrollPickerCtrl[T](tkControl):
         self._callback: Callable[[T], None] | None = callback
 
     @property
+    @override
+    def control(self):
+        return cast(tk.Frame, self._control)
+
+    @property
     def scrollpicker(self):
         return self._scrollpicker
 
@@ -268,13 +273,13 @@ class DateScrollPickerDialog(DialogCtrl):
         # for i in range(3):  # column
         #     _ = cast(tk.Widget, self._main_frame.control).grid_columnconfigure(i, weight=1)
 
-        cast(tk.Widget, self._year_scrollpicker.control).grid(row=0, column=0)
-        cast(tk.Widget, self._month_scrollpicker.control).grid(row=0, column=1)
-        cast(tk.Widget, self._day_scrollpicker.control).grid(row=0, column=2)
+        self._year_scrollpicker.control.grid(row=0, column=0)
+        self._month_scrollpicker.control.grid(row=0, column=1)
+        self._day_scrollpicker.control.grid(row=0, column=2)
 
         self._result_var.set(f"Current selection: {self._selected_year}-{self._selected_month:02d}-{self._selected_day:02d}")
         result_label = LabelCtrl(self._main_frame, "", textvariable=self._result_var, font=("SimHei", 12))
-        cast(tk.Widget, result_label.control).grid(row=3, column=0, columnspan=3, pady=5)
+        result_label.control.grid(row=3, column=0, columnspan=3, pady=5)
         self._idctrl_dict["lblDateResull"] = result_label
         return super()._construct_children()
 
@@ -391,6 +396,11 @@ class TimeScrollPickerCtrl(tkControl):
 
         self._callback: Callable[[datetime.time], None] | None = callback
 
+    @property
+    @override
+    def control(self):
+        return cast(tk.Frame, self._control)
+
     def _create_widgets(self) -> None:
         # Configure grid weights for better layout
         for i in range(1):  # row
@@ -480,12 +490,12 @@ class TimeScrollPickerDialog(DialogCtrl):
             stp=self._stp,
             initial=f"{self._selected_hour}:{self._selected_minute}"
         )
-        cast(tk.Widget, self._time_scrollpicker.control).pack(pady=5)
+        self._time_scrollpicker.control.pack(pady=5)
         self._idctrl_dict["tspTimePicker"] = self._time_scrollpicker
 
         # result_label = ttk.Label(self._frame, textvariable=self._result_var, font=("SimHei", 12))
         result_label = LabelCtrl(self._main_frame, "", textvariable=self._result_var, font=("SimHei", 12))
-        cast(tk.Widget, result_label.control).pack(pady=(5,0))
+        result_label.control.pack(pady=(5,0))
         self._idctrl_dict["tspTimePicker"] = result_label
 
         return super()._construct_children()
@@ -531,7 +541,7 @@ class tkScrollPickerCtrl(tkControl):
             int(attr_dict["width"]), int(attr_dict["height"]), val_list, initial=initial, background=bg,
             callback=self.on_val_change)
 
-        super().__init__(cast(tk.Widget, ctrl.control))
+        super().__init__(ctrl.control)
 
         if "id" in attr_dict:
             self._idctrl: str = attr_dict["id"]

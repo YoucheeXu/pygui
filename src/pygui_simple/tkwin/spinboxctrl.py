@@ -1,6 +1,6 @@
 import tkinter as tk
 import xml.etree.ElementTree as et
-from typing import Any, cast
+from typing import Any, cast, override
 
 from pygui_simple.tkwin.tkcontrol import tkControl
 from pygui_simple.winbasic import (
@@ -32,5 +32,10 @@ class SpinboxCtrl(tkControl):
         tooltip = attr_dict.get("tooltip", "")
         super().__init__(ctrl, tooltip)
 
+    @property
+    @override
+    def control(self):
+        return cast(tk.Spinbox, self._control)
+
     def get(self):
-        return cast(tk.Spinbox, self._control).get()
+        return self.control.get()

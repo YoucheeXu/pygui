@@ -12,7 +12,7 @@ class tkControl(Control):
     def __init__(self, tkctrl: tk.Widget, tooltip: str = ""):
         super().__init__()
         self._tkctrl: tk.Widget = tkctrl
-        self.control = tkctrl  # pyright: ignore[reportUnannotatedClassAttribute]
+        self._control = tkctrl  # pyright: ignore[reportUnannotatedClassAttribute]
         self._assemble_type: str = ""
         self._layout_info: tk._PackInfo | tk._PlaceInfo | None = None
 

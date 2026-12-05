@@ -1,6 +1,6 @@
 import tkinter as tk
 import xml.etree.ElementTree as et
-from typing import Any, cast
+from typing import Any, cast, override
 
 from pygui_simple.tkwin.tkcontrol import tkControl
 from pygui_simple.winbasic import (
@@ -29,6 +29,11 @@ class CheckbuttonCtrl(tkControl):
 
         if select:
             self._ctrl.select()
+
+    @property
+    @override
+    def control(self):
+        return cast(tk.Checkbutton, self._control)
 
     @property
     def vartext(self):

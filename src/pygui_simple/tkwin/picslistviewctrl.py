@@ -43,6 +43,11 @@ class PicsListviewCtrl(tkControl):
         else:
             raise RuntimeError("No id")
 
+    @property
+    @override
+    def control(self):
+        return cast(ttk.Frame, self._control)
+
     def add_imagegroup(self, title: str, imagefile_list: list[str]):
         frame = LabelFrameCtrl(self, f"btnItem{title}")
         frame.level = self.level+1
@@ -54,14 +59,14 @@ class PicsListviewCtrl(tkControl):
                 "options": f"{{'height': {self._pic_size}, 'width': {self._pic_size}}}"})
             image_panel = ImagePanelCtrl(frame, ctrl_cfg, self._owner)
             image_panel.level = self.level+2
-            image_panel_ctrl = cast(tk.Widget, image_panel.control)
+            image_panel_ctrl = image_panel.control
             image_panel_ctrl.grid(row=i // self._num_column, column=i % self._num_column,
                 padx=self._spacing, pady=self._spacing)
             _= image_panel_ctrl.bind("<Button-1>",
                 lambda e, grp=self._groupidx, idx=i: self.select(grp, idx))
             imagepanel_list.append(image_panel)
         self._imagepanel_llist.append(imagepanel_list)
-        cast(tk.Widget, frame.control).pack()
+        frame.control.pack()
         self._image_group.append(frame)
         self._groupidx += 1
 

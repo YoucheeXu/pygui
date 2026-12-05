@@ -1,7 +1,7 @@
 import tkinter as tk
 import xml.etree.ElementTree as et
 from tkinter import ttk
-from typing import cast
+from typing import cast, override
 
 from pygui_simple.tkwin.tkcontrol import tkControl
 from pygui_simple.winbasic import (
@@ -25,3 +25,8 @@ class StyleCtrl(tkControl):
         ctrl = ttk.Style(master)
         _ = ctrl.configure(text, **options)
         super().__init__(ctrl)
+
+    @property
+    @override
+    def control(self):
+        return cast(ttk.Style, self._control)

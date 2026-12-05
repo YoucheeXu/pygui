@@ -38,9 +38,9 @@ class App(tkWin):
         # create sidebar frame with widgets
         # self.sidebar_frame: FrameCtrl = FrameCtrl(self, width=140, corner_radius=0)
         self.sidebar_frame: FrameCtrl = FrameCtrl(self, width=140)
-        sidebar_frame = cast(tk.Widget, self.sidebar_frame.control)
-        sidebar_frame.grid(row=0, column=0, rowspan=4, sticky="nsew")
-        _ = sidebar_frame.grid_rowconfigure(4, weight=1)
+        sidebar_frame_ctrl = self.sidebar_frame.control
+        sidebar_frame_ctrl.grid(row=0, column=0, rowspan=4, sticky="nsew")
+        _ = sidebar_frame_ctrl.grid_rowconfigure(4, weight=1)
         self.logo_label: LabelCtrl = LabelCtrl(self.sidebar_frame, "CustomTkinter", font=Font(size=20, weight="bold"))
         # self.logo_label.grid(row=0, column=0, padx=20, pady=(20, 10))
         self.logo_label.assemble({"layout":"grid", "grid":"{'row':0, 'column': 0, 'padx':20, 'pady':(20,10)}"})
@@ -88,8 +88,8 @@ class App(tkWin):
         self.tabview.add("Tabview")
         self.tabview.add("Tab 2")
         self.tabview.add("Tab 3")
-        _ = cast(tk.Widget, self.tabview.tab("Tabview").control).grid_columnconfigure(0, weight=1)  # configure grid of individual tabs
-        _ = cast(tk.Widget, self.tabview.tab("Tab 2").control).grid_columnconfigure(0, weight=1)
+        _ = self.tabview.tab("Tabview").control.grid_columnconfigure(0, weight=1)  # configure grid of individual tabs
+        _ = self.tabview.tab("Tab 2").control.grid_columnconfigure(0, weight=1)
 
         # self.optionmenu_1 = customtkinter.CTkOptionMenu(self.tabview.tab("CTkTabview"), dynamic_resizing=False,
         #                                                 values=["Value 1", "Value 2", "Value Long Long Long"])
@@ -138,7 +138,7 @@ class App(tkWin):
         self.slider_progressbar_frame: FrameCtrl = FrameCtrl(self)
         # self.slider_progressbar_frame.grid(row=1, column=1, padx=(20, 0), pady=(20, 0), sticky="nsew")
         self.slider_progressbar_frame.assemble({"layout":"grid", "grid":"{'row':1, 'column':1, 'padx':(20, 0), 'pady':(20, 0), 'sticky':'nsew'}"})
-        slider_progressbar_frame_ctrl = cast(tk.Widget, self.slider_progressbar_frame.control)
+        slider_progressbar_frame_ctrl = self.slider_progressbar_frame.control
         _ = slider_progressbar_frame_ctrl.grid_columnconfigure(0, weight=1)
         _ = slider_progressbar_frame_ctrl.grid_rowconfigure(4, weight=1)
         # self.seg_button_1 = customtkinter.CTkSegmentedButton(self.slider_progressbar_frame)
@@ -159,7 +159,7 @@ class App(tkWin):
         self.scrollable_frame: ScrollableFrameCtrl = ScrollableFrameCtrl(self)
         # self.scrollable_frame.grid(row=1, column=2, padx=(20, 0), pady=(20, 0), sticky="nsew")
         self.scrollable_frame.assemble({"layout":"grid", "grid":"{'row':1, 'column':2, 'padx':(20, 0), 'pady':(20, 0), 'sticky':'nsew'}"})
-        _ = cast(tk.Widget,  self.scrollable_frame.control).grid_columnconfigure(0, weight=1)
+        _ = self.scrollable_frame.control.grid_columnconfigure(0, weight=1)
         self.scrollable_frame_switches: list[SlideSwitchCtrl] = []
         for i in range(100):
             # switch = SlideSwitchCtrl(self.scrollable_frame, text=f"CTkSwitch {i}")

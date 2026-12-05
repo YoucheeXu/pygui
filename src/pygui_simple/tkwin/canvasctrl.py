@@ -1,7 +1,7 @@
 import os
 import tkinter as tk
 import xml.etree.ElementTree as et
-from typing import Any, Literal, cast
+from typing import Any, Literal, cast, override
 
 from PIL import Image, ImageTk
 
@@ -28,6 +28,11 @@ class CanvasCtrl(tkControl):
 
         ctrl = tk.Canvas(master, **options)
         super().__init__(ctrl)
+
+    @property
+    @override
+    def control(self):
+        return cast(tk.Canvas, self._control)
 
     def create_text(
         self,
@@ -75,8 +80,7 @@ class CanvasCtrl(tkControl):
         Returns:
             int: Unique integer canvas item ID returned by native Tk canvas.
         """
-        canvas = cast(tk.Canvas, self._tkctrl)
-        item_id = canvas.create_text(
+        item_id = self.control.create_text(
             x, y,
             activefill=activefill,
             activestipple=activestipple,
@@ -116,8 +120,7 @@ class CanvasCtrl(tkControl):
         state: Literal['normal', 'hidden', 'disabled'] = "normal",
         tags: str | list[str] | tuple[str, ...] = ""
     ) -> int:
-        canvas = cast(tk.Canvas, self._tkctrl)
-        item_id = canvas.create_rectangle(
+        item_id = self.control.create_rectangle(
             x1, y1, x2, y2,
             fill=fill,
             outline=outline,
@@ -163,7 +166,6 @@ class CanvasCtrl(tkControl):
             Returns:
                 int: Canvas item ID of either loaded image or fallback substitute rectangle.
             """
-            canvas = cast(tk.Canvas, self._tkctrl)
             # Open source image and convert to RGBA to support transparent alpha channel
             image_path = os.path.join(self._app_path, file_path)
             raw_img = Image.open(image_path).convert("RGBA")
@@ -172,5 +174,5 @@ class CanvasCtrl(tkControl):
             photo_obj = ImageTk.PhotoImage(resized_img)
             # Persist image reference into internal cache to prevent garbage collection
             self._img_cache.append(photo_obj)
-            item_id = canvas.create_image(x, y, image=photo_obj, anchor=anchor, tags=tags)
+            item_id = self.control.create_image(x, y, image=photo_obj, anchor=anchor, tags=tags)
             return item_id

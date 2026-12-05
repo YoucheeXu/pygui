@@ -2,6 +2,11 @@ import datetime
 import xml.etree.ElementTree as et
 from typing import cast, override
 
+from src.database.time_database_type import (
+    PlanDataDict,
+    time2str,
+)
+
 from pygui_simple.tkwin.dialogctrl import DialogCtrl
 from pygui_simple.tkwin.scrollpickerctrl import (
     DateScrollPickerDialog,
@@ -11,11 +16,6 @@ from pygui_simple.tkwin.tkcontrols import (
     LabelCtrl,
 )
 from pygui_simple.winbasic import Container, Widget, WinBasic, on_message
-
-from src.database.time_database_type import (
-    PlanDataDict,
-    time2str,
-)
 
 
 class RecordHourDlg(DialogCtrl):

@@ -21,11 +21,16 @@ class NotebookCtrl(tkControl):
 
         self._tab_dict: dict[str, FrameCtrl] = {}
 
+    @property
+    @override
+    def control(self):
+        return cast(ttk.Notebook, self._control)
+
     def add(self, name: str, **kwargs: Any):
         child = FrameCtrl(self)
         self._tab_dict[name] = child
-        childctrl = cast(tk.Widget, child.control)
-        cast(ttk.Notebook, self.control).add(childctrl, text=name, **kwargs)
+        childctrl = child.control
+        self.control.add(childctrl, text=name, **kwargs)
 
     def tab(self, name: str):
         return self._tab_dict[name]
@@ -54,7 +59,7 @@ class tkNotebookCtrl(NotebookCtrl):
                 subctrl_cfg, self.level + 1)
             # app.debug_print(f"tabCtrl: {subctrl_cfg.tag}")
             subctrl = cast(tk.Widget, sub_ctrl.control)
-            cast(ttk.Notebook, self.control).add(subctrl, text=subctrl_cfg.attrib["text"])
+            self.control.add(subctrl, text=subctrl_cfg.attrib["text"])
             for item in list(subctrl_cfg):
                 _ = self._app.create_controls(sub_ctrl, item,
                     self.level + 2, owner)

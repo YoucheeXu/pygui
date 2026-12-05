@@ -1,7 +1,7 @@
 import os
 import tkinter as tk
 import xml.etree.ElementTree as et
-from typing import Any, cast
+from typing import Any, cast, override
 
 from PIL import Image, ImageTk
 
@@ -60,6 +60,11 @@ class ImageButtonCtrl(tkControl):
             _ = ctrl.configure(image=eimg, command=cmd, relief=tk.FLAT, **options)
         self._image = eimg
 
+    @property
+    @override
+    def control(self):
+        return cast(tk.Button, self._control)
+
     def _read_image(self, imagepath: str, w: int, h: int):
         # image = cv2.imread(imagepath, cv2.IMREAD_UNCHANGED)
         img_raw = Image.open(fp=imagepath).convert("RGBA")
@@ -75,7 +80,5 @@ class ImageButtonCtrl(tkControl):
             w, h = self._ww, self._hh
         photo = self._read_image(imagefile, w, h)
         # if photo is not None:
-        btn = cast(tk.Button, super().control)
-        _ = btn.configure(image=photo)
-        # btn.image = photo
+        _ = self.control.configure(image=photo)
         self._image = photo

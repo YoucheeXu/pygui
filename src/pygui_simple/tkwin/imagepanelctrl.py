@@ -1,7 +1,7 @@
 import os
 import tkinter as tk
 import xml.etree.ElementTree as et
-from typing import Any, cast
+from typing import Any, cast, override
 
 from PIL import Image, ImageTk
 
@@ -37,6 +37,11 @@ class ImagePanelCtrl(tkControl):
         else:
             _ = ctrl.configure(text="", anchor=tk.CENTER, **options)
 
+    @property
+    @override
+    def control(self):
+        return cast(tk.Label, self._control)
+
     def _read_image(self, imagepath: str, w: int, h: int):
         img_raw  = Image.open(imagepath).convert("RGBA")
         if w:
@@ -46,5 +51,5 @@ class ImagePanelCtrl(tkControl):
         return ImageTk.PhotoImage(img_raw)
 
     def display_image(self, image: ImageTk.PhotoImage):
-        _ = cast(tk.Label, super().control).configure(image=image)
+        _ = self.control.configure(image=image)
         self._image = image

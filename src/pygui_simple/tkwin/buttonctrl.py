@@ -1,7 +1,7 @@
 import tkinter as tk
 import xml.etree.ElementTree as et
 from tkinter import ttk
-from typing import Any, cast
+from typing import Any, cast, override
 
 from pygui_simple.tkwin.tkcontrol import tkControl
 from pygui_simple.winbasic import (
@@ -18,6 +18,11 @@ class ButtonCtrl(tkControl):
 
         ctrl = ttk.Button(master, text=text, **kwargs)
         super().__init__(ctrl, tooltip)
+
+    @property
+    @override
+    def control(self):
+        return cast(ttk.Button, self._control)
 
 @WidgetRegistry.register("Button")
 class tkButtonCtrl(ButtonCtrl):
@@ -43,6 +48,6 @@ class tkButtonCtrl(ButtonCtrl):
             raise RuntimeError("No id")
 
     def _btn_clicked(self):
-        btn = cast(ttk.Button, self._tkctrl)
+        btn = self.control
         _ = self._owner.process_message(self._idctrl,
             mousepos=(btn.winfo_rootx(), btn.winfo_rooty()))

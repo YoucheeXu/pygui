@@ -31,6 +31,11 @@ class ToolbarCtrl(tkControl):
             idctrl_list = self._app.create_controls(self, subctrl, self._level + 1)
             self._idctrl_list.extend(idctrl_list)
 
+    @property
+    @override
+    def control(self):
+        return cast(ttk.Frame, self._control)
+
     @override
     def destroy(self):
         for idctrl in self._idctrl_list:

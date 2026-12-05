@@ -3,9 +3,7 @@ import tkinter as tk
 from tkinter import messagebox
 from typing import TypedDict, cast, override
 
-from pygui_simple.winbasic import Widget, WinBasic
 from pyutilities_simple.logit import po
-
 from src.database.time_database_type import (
     DayType,
     ReminderDataDict,
@@ -23,6 +21,8 @@ from src.todo.todo_type import (
     TodoData,
     TodosDict,
 )
+
+from pygui_simple.winbasic import Widget, WinBasic
 
 
 class ProjectPage(PageCtrl):

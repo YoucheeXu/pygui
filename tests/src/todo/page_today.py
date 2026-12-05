@@ -3,9 +3,7 @@ import tkinter as tk
 from tkinter import messagebox
 from typing import TypedDict, cast, override
 
-from pygui_simple.winbasic import Widget, WinBasic, on_message
 from pyutilities_simple.logit import po
-
 from src.database.time_database_type import (
     DayType,
     ReminderDataDict,
@@ -23,6 +21,8 @@ from src.todo.todo_type import (
     TodoData,
     TodosDict,
 )
+
+from pygui_simple.winbasic import Widget, WinBasic, on_message
 
 
 class TimeGroup(TypedDict):
@@ -70,10 +70,10 @@ class TodayTodoPage(BaseTodoPage):
         # )
         # self._stats_label.pack(anchor="w")
 
-        self._todo_container: tk.Frame = cast(tk.Frame, self._scrollable_frame.control)
+        self._todo_container: tk.Frame = self._scrollable_frame.control
 
         # setup_add_todo
-        add_frame = tk.Frame(cast(tk.Widget, self._content_frame.control), bg=COLORS["background"], height=60)
+        add_frame = tk.Frame(self._content_frame.control, bg=COLORS["background"], height=60)
         add_frame.pack(fill="x", padx=15, pady=10)
 
         # Input field

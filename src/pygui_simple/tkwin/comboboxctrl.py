@@ -1,7 +1,7 @@
 import tkinter as tk
 import xml.etree.ElementTree as et
 from tkinter import ttk
-from typing import Any, cast
+from typing import Any, cast, override
 
 from pygui_simple.tkwin.tkcontrol import tkControl
 from pygui_simple.winbasic import (
@@ -22,6 +22,11 @@ class ComboboxCtrl(tkControl):
         _ = ctrl.current(default)
         super().__init__(ctrl, tooltip)
 
+    @property
+    @override
+    def control(self):
+        return cast(ttk.Combobox, self._control)
+
     def get_val(self) -> str:
         return self._var.get()
 
@@ -29,8 +34,7 @@ class ComboboxCtrl(tkControl):
         self._var.set(val)
 
     def select(self, idx: int):
-        ctrl = cast(ttk.Combobox, self._tkctrl)
-        return ctrl.current(idx)
+        return self.control.current(idx)
 
 
 @WidgetRegistry.register("Combobox")
@@ -51,7 +55,7 @@ class tkComboboxCtrl(ComboboxCtrl):
         else:
             raise RuntimeError("No id")
 
-        _ = cast(tk.Misc, self.control).bind(
+        _ = self.control.bind(
             "<<ComboboxSelected>>",
             lambda event: owner.process_message(
                 idctrl, event="Selected", val=self._var.get()

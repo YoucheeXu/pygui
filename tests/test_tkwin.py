@@ -57,8 +57,8 @@ class ExampleApp(Container):
         self._statusbar.set_label("hello", "I'm a status bar")
 
         mainframe: FrameCtrl = cast(FrameCtrl, self._gui.get_control("frmMain"))
-        _ = cast(tk.Frame, mainframe.control).grid_rowconfigure(1, weight=1)
-        # _ = cast(tk.Frame, mainframe.control).grid_columnconfigure(0, weight=1)
+        _ = mainframe.control.grid_rowconfigure(1, weight=1)
+        # _ = mainframe.control.grid_columnconfigure(0, weight=1)
 
     def _create_label(self, parent: Widget, lid: str, rowid: int, txt: str):
         lbl_xml = self._gui.create_xml("Label", {"text": txt, "id": lid})

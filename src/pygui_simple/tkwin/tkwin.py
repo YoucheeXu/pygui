@@ -25,8 +25,8 @@ class tkWin(Window):
 
         # self._win: tk.Tk = tk.Tk()
         self._root: tkWM[tk.Tk] = tkWM[tk.Tk](tk.Tk())
-        self._win: tk.Tk = cast(tk.Tk, self._root.control)
-        self.control = self._win  # pyright: ignore[reportUnannotatedClassAttribute]
+        self._win: tk.Tk = self._root.control
+        self._control = self._win  # pyright: ignore[reportUnannotatedClassAttribute]
 
         """
         if IS_WINDOWS:

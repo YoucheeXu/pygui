@@ -2,11 +2,11 @@ import tkinter as tk
 from abc import ABCMeta
 from typing import override
 
-from pygui_simple.winbasic import Widget, WinBasic
-
 from src.pagectrl import PageCtrl
 from src.todo.todo_item import TodoItem
 from src.todo.todo_type import TodosDict
+
+from pygui_simple.winbasic import Widget, WinBasic
 
 
 class BaseTodoPage(PageCtrl, metaclass=ABCMeta):

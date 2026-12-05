@@ -19,6 +19,11 @@ class LabelFrameCtrl(tkControl):
         ctrl = ttk.Labelframe(master, text=text, **kwargs)
         super().__init__(ctrl)
 
+    @property
+    @override
+    def control(self):
+        return cast(ttk.Labelframe, self._control)
+
     @override
     def destroy(self):
         super().destroy()

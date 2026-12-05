@@ -5,7 +5,7 @@ import xml.etree.ElementTree as et
 from ast import literal_eval
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, cast
+from typing import Any, cast, override
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -90,6 +90,11 @@ class MatPlotCtrl(tkControl):
         self._ax: Axes = self._fig.add_subplot()
         self._fig.subplots_adjust(bottom=0.25)
         self._create()
+
+    @property
+    @override
+    def control(self):
+        return cast(tk.Canvas, self._control)
 
     def _create(self):
         _ = self._ax.set_title(self._title)

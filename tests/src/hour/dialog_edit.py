@@ -3,18 +3,7 @@ import xml.etree.ElementTree as et
 from typing import cast, override
 from uuid import uuid4
 
-from pygui_simple.tkwin.dialogctrl import tkDialogCtrl
-from pygui_simple.tkwin.tkcontrols import (
-    ButtonCtrl,
-    EntryCtrl,
-    FrameCtrl,
-    LabelCtrl,
-    PicsListviewCtrl,
-    SlideSwitchCtrl,
-)
-from pygui_simple.winbasic import Container, WinBasic, on_message
 from pyutilities_simple.logit import pe, po, pv
-
 from src.database.time_database import TimeDatabase
 from src.database.time_database_type import (
     IconTuple,
@@ -25,6 +14,17 @@ from src.database.time_database_type import (
     schedulestr2reminder,
 )
 from src.hour.hour_type import Reminder, ReminderStatusEnum
+
+from pygui_simple.tkwin.dialogctrl import tkDialogCtrl
+from pygui_simple.tkwin.tkcontrols import (
+    ButtonCtrl,
+    EntryCtrl,
+    FrameCtrl,
+    LabelCtrl,
+    PicsListviewCtrl,
+    SlideSwitchCtrl,
+)
+from pygui_simple.winbasic import Container, WinBasic, on_message
 
 
 class EditHourDlg(tkDialogCtrl):
@@ -319,7 +319,7 @@ class EditHourDlg(tkDialogCtrl):
         clkstr = "Everyday 14:00"
         self._add_clockctrl(eid, clkstr, True)
         if self._frm_moreclock:
-            cast(tk.Widget, self._frm_moreclock.control).grid_configure(row=len(self._reminders)+1)
+            self._frm_moreclock.control.grid_configure(row=len(self._reminders)+1)
         return True
 
     @on_message("lblSelScheduleEditHour")

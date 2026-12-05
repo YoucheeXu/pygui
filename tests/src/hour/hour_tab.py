@@ -7,17 +7,7 @@ import re
 import xml.etree.ElementTree as et
 from typing import cast, override
 
-from pygui_simple.tkwin.dialogctrl import DialogCtrl
-from pygui_simple.tkwin.tkcontrols import (
-    ComboboxCtrl,
-    FrameCtrl,
-    ImageButtonCtrl,
-    ImagePanelCtrl,
-    LabelCtrl,
-)
-from pygui_simple.winbasic import Container, Widget, WinBasic, on_message
 from pyutilities_simple.logit import pe, po, pv
-
 from src.action_sys import ActTyp
 from src.database.time_database import TimeDatabase
 from src.database.time_database_type import (
@@ -34,6 +24,16 @@ from src.hour.dialog_detail import HourDetailDlg
 from src.hour.dialog_edit import EditHourDlg
 from src.hour.dialog_record import RecordHourDlg
 from src.schedule import Schedule
+
+from pygui_simple.tkwin.dialogctrl import DialogCtrl
+from pygui_simple.tkwin.tkcontrols import (
+    ComboboxCtrl,
+    FrameCtrl,
+    ImageButtonCtrl,
+    ImagePanelCtrl,
+    LabelCtrl,
+)
+from pygui_simple.winbasic import Container, Widget, WinBasic, on_message
 
 
 class HourTab(Container):
@@ -79,7 +79,7 @@ class HourTab(Container):
                 6: "resources\\items\\Test\\TOEFL.png"}
         }
 
-        self._selclock_dlg: DialogCtrl = cast(DialogCtrl, self.get_control("dlgSelClock"))
+        self._selclock_dlg: DialogCtrl = cast(DialogCtrl, self._app.get_control("dlgSelClock"))
         self._selclock_dlg.register_eventhandler("confirm", self._selclockdlg_confirm)
         self._selclock_dlg.register_eventhandler("beforego", self._selclockdlg_beforego)
         self._selclock_dlg.register_eventhandler("cancel", self._selclockdlg_cancel)
@@ -87,7 +87,7 @@ class HourTab(Container):
         self._clkstr: str = ""
         self._old_clkstr: str = ""
 
-        self._selschedule_dlg: DialogCtrl = cast(DialogCtrl, self.get_control("dlgSelSchedule"))
+        self._selschedule_dlg: DialogCtrl = cast(DialogCtrl, self._app.get_control("dlgSelSchedule"))
         self._selschedule_dlg.register_eventhandler("confirm", self._selscheduledlg_confirm)
         self._selschedule_dlg.register_eventhandler("beforego", self._selscheduledlg_beforego)
         self._selschedule_dlg.register_eventhandler("cancel", self._selscheduledlg_cancel)
@@ -243,10 +243,10 @@ class HourTab(Container):
         """
         imagepath = self._get_imagepath(iid.grpidx, iid.eleidx)
 
-        frmain = cast(Widget, self.get_control("frmHourMain"))
+        frmain = self._app.get_control("frmHourMain")
         is_subitem = (fid != -1)
         if is_subitem:
-            frmgroup = cast(Widget, self.get_control(f"frmGroup{fid}"))
+            frmgroup = self._app.get_control(f"frmGroup{fid}")
             item_padx1 = 15
             item_padx2 = 5
         else:
@@ -763,3 +763,4 @@ class HourTab(Container):
         """ _summary_
         """
         _ = self._hoursdb.close()
+        super().destroy(**kwargs)

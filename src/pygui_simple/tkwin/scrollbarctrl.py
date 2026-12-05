@@ -1,6 +1,6 @@
 import tkinter as tk
 import xml.etree.ElementTree as et
-from typing import Any, cast
+from typing import Any, cast, override
 
 from pygui_simple.tkwin.tkcontrol import tkControl
 from pygui_simple.winbasic import (
@@ -22,3 +22,8 @@ class ScrollbarCtrl(tkControl):
         ctrl = tk.Scrollbar(master)
         ctrl.configure(**options)
         super().__init__(ctrl)
+
+    @property
+    @override
+    def control(self):
+        return cast(tk.Scrollbar, self._control)

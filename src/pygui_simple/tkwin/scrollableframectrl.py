@@ -78,6 +78,11 @@ class ScrollableFrameCtrl(tkControl):
         self._outter_frame.update_idletasks()
         self._on_configure_inner(None)
 
+    @property
+    @override
+    def control(self):
+        return cast(tk.Frame, self._control)
+
     def _bind_scroll_events(self, widget: tk.Widget):
         """ 为单个控件绑定所有必要的滚动事件"""
         if self._os_type == "Linux":

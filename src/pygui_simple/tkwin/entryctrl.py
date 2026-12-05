@@ -1,7 +1,7 @@
 import tkinter as tk
 import xml.etree.ElementTree as et
 from tkinter import ttk
-from typing import Any, cast
+from typing import Any, cast, override
 
 from pygui_simple.tkwin.tkcontrol import tkControl
 from pygui_simple.winbasic import (
@@ -22,6 +22,11 @@ class EntryCtrl(tkControl):
         ctrl = ttk.Entry(master, textvariable=self._var, **kwargs)
         super().__init__(ctrl, tooltip)
         _= ctrl.configure()
+
+    @property
+    @override
+    def control(self):
+        return cast(ttk.Entry, self._control)
 
     def get_text(self) -> str:
         return self._var.get()

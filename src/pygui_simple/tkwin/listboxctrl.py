@@ -1,6 +1,6 @@
 import tkinter as tk
 import xml.etree.ElementTree as et
-from typing import Any, cast
+from typing import Any, cast, override
 
 from pygui_simple.tkwin.tkcontrol import tkControl
 from pygui_simple.winbasic import (
@@ -23,13 +23,17 @@ class ListboxCtrl(tkControl):
         tooltip = attr_dict.get("tooltip", "")
         super().__init__(ctrl, tooltip)
 
+    @property
+    @override
+    def control(self):
+        return cast(tk.Listbox, self._control)
+
     def insert(self, index: str | int, *elements: str | float):
-        ctrl = cast(tk.Listbox, self._tkctrl)
-        ctrl.insert(index, *elements)
+        self.control.insert(index, *elements)
         # self.scroll_to_bottom_if_needed()
 
     def scroll_to_bottom_if_needed(self):
-        ctrl  = cast(tk.Listbox, self._tkctrl)
+        ctrl  = self.control
         # 获取滚动条位置
         scrollbar_position = ctrl.yview()[1]
         # 检查滚动条是否在最底部

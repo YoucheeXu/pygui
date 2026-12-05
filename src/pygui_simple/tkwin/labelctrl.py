@@ -1,7 +1,7 @@
 import tkinter as tk
 import xml.etree.ElementTree as et
 from tkinter import ttk
-from typing import Any, cast
+from typing import Any, cast, override
 
 from pygui_simple.tkwin.tkcontrol import tkControl
 from pygui_simple.winbasic import (
@@ -19,13 +19,16 @@ class LabelCtrl(tkControl):
         ctrl = ttk.Label(master, text=text, **kwargs)
         super().__init__(ctrl, tooltip)
 
+    @property
+    @override
+    def control(self):
+        return cast(ttk.Label, self._control)
+
     def get_text(self):
-        lblctrl = cast(ttk.Label, self._tkctrl)
-        return cast(str, lblctrl["text"])
+        return cast(str, self.control["text"])
 
     def set_text(self, val: str):
-        lblctrl = cast(ttk.Label, self._tkctrl)
-        lblctrl["text"] = val
+        self.control["text"] = val
 
 @WidgetRegistry.register("Label")
 class tkLabelCtrl(LabelCtrl):
@@ -48,6 +51,6 @@ class tkLabelCtrl(LabelCtrl):
             raise RuntimeError("No id")
 
         if clickable:
-            _= cast(tk.Misc, self.control).bind("<Button-1>",
+            _= self.control.bind("<Button-1>",
                 lambda e: owner.process_message(self._idctrl,
                     mousepos=e.widget.winfo_pointerxy()))

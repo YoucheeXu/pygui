@@ -4,6 +4,10 @@ import xml.etree.ElementTree as et
 from copy import deepcopy
 from typing import cast, override
 
+from src.database.time_database_type import TimeUnit, date2str, str2time, time2str
+from src.todo.dialog_repeat_cycle import RepeatCycleDlg
+from src.todo.todo_type import Todo
+
 from pygui_simple.tkwin.dialogctrl import tkDialogCtrl
 from pygui_simple.tkwin.tkcontrols import (
     CalendarCtrl,
@@ -14,10 +18,6 @@ from pygui_simple.tkwin.tkcontrols import (
 )
 from pygui_simple.winbasic import Widget, WinBasic, on_message
 
-from src.database.time_database_type import TimeUnit, date2str, str2time, time2str
-from src.todo.dialog_repeat_cycle import RepeatCycleDlg
-from src.todo.todo_type import Todo
-
 
 class EditTodoDialog(tkDialogCtrl):
     """_summary_
@@ -25,7 +25,7 @@ class EditTodoDialog(tkDialogCtrl):
     Attributes:
         _variable_ (_type_): _description_
     """
-    def __init__(self, parent: Widget, dlg_cfg: et.Element, app: WinBasic):
+    def __init__(self, parent: Widget, dlg_cfg: et.Element, owner: WinBasic):
         """_summary_
 
         Args:
@@ -34,9 +34,9 @@ class EditTodoDialog(tkDialogCtrl):
         """
         self._todo: Todo | None = None
         self._todo_old: Todo | None = None
-        super().__init__(parent, dlg_cfg, app)
+        super().__init__(parent, dlg_cfg, owner)
 
-        self._repeatcycledlg_cfg: et.Element = app.read_customctrlcfg("resources\\RepeatCycleDlg.xml")
+        self._repeatcycledlg_cfg: et.Element = owner.read_customctrlcfg("resources\\RepeatCycleDlg.xml")
 
     @override
     def _beforego(self, **kwargs: object):

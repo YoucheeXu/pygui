@@ -6,6 +6,8 @@ from functools import partial
 from tkinter import ttk
 from typing import cast, override
 
+from src.database.time_database_type import TimeUnit
+
 from pygui_simple.tkwin.dialogctrl import DialogCtrl, tkDialogCtrl
 from pygui_simple.tkwin.tkcontrols import (
     FrameCtrl,
@@ -13,8 +15,6 @@ from pygui_simple.tkwin.tkcontrols import (
     ScrollPickerCtrl,
 )
 from pygui_simple.winbasic import Widget, WinBasic, on_message
-
-from src.database.time_database_type import TimeUnit
 
 
 class RepeatCycleDlg(tkDialogCtrl):
@@ -82,7 +82,7 @@ class RepeatCycleDlg(tkDialogCtrl):
         """ Create multi-select weekday toggle card"""
         # weekday_card = ttk.Frame(parent.control, style="Card.TFrame", padding=(16, 12, 16, 12))
         # weekday_card.pack(fill=tk.X, padx=16, pady=8)
-        weekday_card = cast(tk.Widget, parent.control)
+        weekday_card = parent.control
         # _ = weekday_card.grid_columnconfigure(0, weight=1)
 
         for i, day in enumerate(self.weekdays):
@@ -123,7 +123,7 @@ class RepeatCycleDlg(tkDialogCtrl):
 
     def _create_date_selection_card(self, parent: FrameCtrl):
         """ Create multi-select date selection card with grid view"""
-        date_card = ttk.Frame(cast(tk.Widget, parent.control), style="Card.TFrame", padding=(16, 12, 16, 12))
+        date_card = ttk.Frame(parent.control, style="Card.TFrame", padding=(16, 12, 16, 12))
         date_card.pack(fill=tk.X, padx=16, pady=8)
         # date_card = parent.control
 

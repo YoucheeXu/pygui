@@ -26,10 +26,6 @@ class Widget:
     def control(self):
         return self._control
 
-    @control.setter
-    def control(self, ctrl: object):
-        self._control = ctrl
-
     @property
     def handles_child_creation(self):
         return self._handles_child_creation

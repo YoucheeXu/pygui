@@ -89,6 +89,11 @@ class SlideSwitchCtrl(tkControl):
         self._redraw_all()
         self._bind_events()
 
+    @property
+    @override
+    def control(self):
+        return cast(tk.Canvas, self._control)
+
     def _redraw_all(self) -> None:
         """Redraw the entire switch widget (background + slider).
 
@@ -98,7 +103,7 @@ class SlideSwitchCtrl(tkControl):
         Returns:
             None
         """
-        canvas = cast(tk.Canvas, self._tkctrl)
+        canvas = self.control
         canvas.delete("all")
 
         # Draw switch background (rounded rectangle)
@@ -150,7 +155,7 @@ class SlideSwitchCtrl(tkControl):
         Returns:
             None
         """
-        canvas = cast(tk.Canvas, self._tkctrl)
+        canvas = self.control
 
         # Draw four rounded corners (arcs)
         _ = canvas.create_arc(

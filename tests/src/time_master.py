@@ -121,4 +121,5 @@ class TimeMasterApp:
         """ _summary_
         """
         self._tab_hour.destroy(**kwargs)
+        self._tab_todo.destroy(**kwargs)
         print("App exit!")

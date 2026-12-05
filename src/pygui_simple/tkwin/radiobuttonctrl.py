@@ -1,7 +1,7 @@
 import tkinter as tk
 import xml.etree.ElementTree as et
 from tkinter import ttk
-from typing import Any, Literal, cast
+from typing import Any, Literal, cast, override
 
 from pygui_simple.tkwin.tkcontrol import tkControl
 from pygui_simple.winbasic import (
@@ -19,6 +19,11 @@ class RadiobuttonCtrl(tkControl):
 
         ctrl = ttk.Radiobutton(master, text=text, variable=variable, **kwargs)
         super().__init__(ctrl, tooltip)
+
+    @property
+    @override
+    def control(self):
+        return cast(ttk.Radiobutton, self._control)
 
     def get_val(self):
         if isinstance(self._variable, tk.IntVar):
@@ -50,6 +55,6 @@ class tkRadiobuttonCtrl(RadiobuttonCtrl):
         super().__init__(parent, text=text, variable=var, **options)
 
         variable = cast(tk.IntVar, owner.__dict__[vartext])
-        _ = cast(ttk.Radiobutton, super().control).configure(
+        _ = self.control.configure(
 			value=value,
             command=lambda: owner.process_message(vartext, event="Changed", val=variable.get()))

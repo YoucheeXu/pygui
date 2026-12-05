@@ -2,7 +2,7 @@ import tkinter as tk
 import xml.etree.ElementTree as et
 from _tkinter import Tcl_Obj
 from tkinter import scrolledtext
-from typing import cast
+from typing import cast, override
 
 from pygui_simple.tkwin.tkcontrol import tkControl
 from pygui_simple.winbasic import (
@@ -20,8 +20,13 @@ class ScrolledTextCtrl(tkControl):
         ctrl = scrolledtext.ScrolledText(master, **kwargs)
         super().__init__(ctrl, tooltip)
 
+    @property
+    @override
+    def control(self):
+        return cast(scrolledtext.ScrolledText, self._control)
+
     def insert(self, index: str| float | Tcl_Obj | tk.Widget, chars: str, *args: str | list[str] | tuple[str,...]):
-        cast(scrolledtext.ScrolledText, self._control).insert(index, chars, *args)
+        self.control.insert(index, chars, *args)
 
 
 @WidgetRegistry.register("ScrolledText")

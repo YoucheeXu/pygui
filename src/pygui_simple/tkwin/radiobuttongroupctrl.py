@@ -37,6 +37,11 @@ class RadioButtonGroupCtrl(tkControl):
         self._radbutton_lst: list[RadiobuttonCtrl] = []
         _ = self._create_subctrls(ctrl_cfg)
 
+    @property
+    @override
+    def control(self):
+        return cast(ttk.LabelFrame, self._control)
+
     def get_val(self) -> int:
         # return self._var_val.get()
         return cast(tk.IntVar, self._app.__dict__[self._vartext]).get()

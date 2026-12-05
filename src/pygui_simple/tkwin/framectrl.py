@@ -31,6 +31,11 @@ class FrameCtrl(tkControl):
             for i, wgh in enumerate(colcfgs):
                 _ = ctrl.columnconfigure(i, weight=wgh)
 
+    @property
+    @override
+    def control(self):
+        return cast(tk.Frame, self._control)
+
     @override
     def destroy(self):
         # po(f"FrameCtrl {self._idself} destroy")

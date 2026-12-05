@@ -87,6 +87,11 @@ class CalendarCtrl(tkControl):
         self._update()
         print(f"first day of week: {self._cal.firstweekday}")
 
+    @property
+    @override
+    def control(self):
+        return cast(ttk.Frame, self._control)
+
     def __get_calendar(self, locale: tuple[str | None, str | None] | None = None,
             fwday: int = 0):
         """ Create and return a configured calendar formatter.
@@ -140,7 +145,7 @@ class CalendarCtrl(tkControl):
         elif item == 'selectforeground':
             return cast(object, self._canvas.itemcget(self._canvas_text, 'fill'))
         else:
-            r = ttk.tclobjs_to_py({item: ttk.Frame.__getitem__(cast(ttk.Frame, self.control), item)})
+            r = ttk.tclobjs_to_py({item: ttk.Frame.__getitem__(self.control, item)})
             return cast(object, r[item])
 
     def __setup_styles(self):
@@ -472,7 +477,7 @@ class CalendarDialog(DialogCtrl):
     def _construct_children(self):
         # Embed calendar control and set layout
         self._calendar_ctrl: CalendarCtrl = CalendarCtrl(self._main_frame)
-        cast(tk.Widget, self._calendar_ctrl.control).pack(expand = 1, fill = 'both')
+        self._calendar_ctrl.control.pack(expand = 1, fill = 'both')
 
         return super()._construct_children()
 

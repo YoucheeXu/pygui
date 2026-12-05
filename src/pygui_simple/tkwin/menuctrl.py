@@ -1,7 +1,7 @@
 import tkinter as tk
 import xml.etree.ElementTree as et
 from ast import literal_eval
-from typing import Any, cast
+from typing import Any, cast, override
 
 from pygui_simple.tkwin.tkcontrol import tkControl
 from pygui_simple.winbasic import (
@@ -98,3 +98,8 @@ class MenuCtrl(tkControl):
                     _ = win.bind_all(shortcut, cmd)
             menubar.add_cascade(label=label, menu=menu, **options)
         _ = win.config(menu=menubar)
+
+    @property
+    @override
+    def control(self):
+        return cast(tk.Menu, self._control)

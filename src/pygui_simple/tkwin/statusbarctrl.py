@@ -1,7 +1,7 @@
 import tkinter as tk
 import xml.etree.ElementTree as et
 from idlelib.statusbar import MultiStatusBar
-from typing import Any, cast
+from typing import Any, cast, override
 
 from pygui_simple.tkwin.tkcontrol import tkControl
 from pygui_simple.winbasic import (
@@ -23,5 +23,10 @@ class StatusBarCtrl(tkControl):
         ctrl = MultiStatusBar(master, **options)
         super().__init__(ctrl)
 
+    @property
+    @override
+    def control(self):
+        return cast(MultiStatusBar, self._control)
+
     def set_label(self, name: str, text: str = '', side: str = 'left', width: int = 0):
-        cast(MultiStatusBar, self.control).set_label(name, text, side, width)
+        self.control.set_label(name, text, side, width)
