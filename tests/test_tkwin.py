@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import os
 import sys
-import tkinter as tk
 from typing import cast, override
 
 from pygui_simple.tkwin.tkcontrols import (
@@ -127,9 +126,10 @@ class ExampleApp(Container):
                 self._i += 1
                 ctrl.insert("end", f"第{self._i:02}项")
             case "btnLeftVSub":
-                id_lbl = f"lblLeftV{self._idx_left_vertical}"
-                self._gui.delete_control(id_lbl)
-                self._idx_left_vertical -= 1
+                if self._idx_left_vertical >= 1:
+                    id_lbl = f"lblLeftV{self._idx_left_vertical}"
+                    self._gui.delete_control(id_lbl)
+                    self._idx_left_vertical -= 1
             case "btnLeftHAdd":
                 ctrl = cast(ScrollableFrameCtrl, self._gui.get_control("frmLeftContentArea"))
                 self._idx_left_horizontal += 1
@@ -137,9 +137,10 @@ class ExampleApp(Container):
                 id_lbl = f"lblLeftH{num_row}"
                 self._create_label(ctrl, id_lbl, num_row, f"{'水平内容'*num_row}")
             case "btnLeftHSub":
-                id_lbl = f"lblLeftH{self._idx_left_horizontal}"
-                self._gui.delete_control(id_lbl)
-                self._idx_left_horizontal -= 1
+                if self._idx_left_horizontal >= 1:
+                    id_lbl = f"lblLeftH{self._idx_left_horizontal}"
+                    self._gui.delete_control(id_lbl)
+                    self._idx_left_horizontal -= 1
             case "btnRightVAdd":
                 ctrl = cast(ScrollableFrameCtrl, self._gui.get_control("frmRightContentArea"))
                 self._idx_right_vertical += 1
