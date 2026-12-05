@@ -2,6 +2,7 @@ import tkinter as tk
 from tkinter.font import Font
 from typing import cast
 
+import customtkinter
 from pyutilities_simple.logit import po
 
 from pygui_simple.tkwin.calendarctrl import CalendarDialog
@@ -56,15 +57,16 @@ class App(tkWin):
         self.appearance_mode_label: LabelCtrl = LabelCtrl(self.sidebar_frame, "Appearance Mode:", anchor="w")
         # self.appearance_mode_label.grid(row=5, column=0, padx=20, pady=(10, 0))
         self.appearance_mode_label.assemble({"layout":"grid", "grid":"{'row':5, 'column': 0, 'padx':20, 'pady':(10,0)}"})
-        # self.appearance_mode_optionemenu = customtkinter.CTkOptionMenu(self.sidebar_frame, values=["Light", "Dark", "System"],
-        #                                                                command=self.change_appearance_mode_event)
-        # self.appearance_mode_optionemenu.grid(row=6, column=0, padx=20, pady=(10, 10))
+        sidebar_frame_control = self.sidebar_frame.control
+        self.appearance_mode_optionemenu = customtkinter.CTkOptionMenu(sidebar_frame_control, values=["Light", "Dark", "System"],
+                                                                       command=self.change_appearance_mode_event)
+        self.appearance_mode_optionemenu.grid(row=6, column=0, padx=20, pady=(10, 10))
         self.scaling_label: LabelCtrl = LabelCtrl(self.sidebar_frame, "UI Scaling:", anchor="w")
         # self.scaling_label.grid(row=7, column=0, padx=20, pady=(10, 0))
         self.scaling_label.assemble({"layout":"grid", "grid":"{'row':7, 'column': 0, 'padx':20, 'pady':(10,0)}"})
-        # self.scaling_optionemenu = customtkinter.CTkOptionMenu(self.sidebar_frame, values=["80%", "90%", "100%", "110%", "120%"],
-        #                                                        command=self.change_scaling_event)
-        # self.scaling_optionemenu.grid(row=8, column=0, padx=20, pady=(10, 20))
+        self.scaling_optionemenu = customtkinter.CTkOptionMenu(sidebar_frame_control, values=["80%", "90%", "100%", "110%", "120%"],
+                                                               command=self.change_scaling_event)
+        self.scaling_optionemenu.grid(row=8, column=0, padx=20, pady=(10, 20))
 
         # create main entry and button
         self.entry: EntryCtrl = EntryCtrl(self, "Entry")
@@ -141,18 +143,18 @@ class App(tkWin):
         slider_progressbar_frame_ctrl = self.slider_progressbar_frame.control
         _ = slider_progressbar_frame_ctrl.grid_columnconfigure(0, weight=1)
         _ = slider_progressbar_frame_ctrl.grid_rowconfigure(4, weight=1)
-        # self.seg_button_1 = customtkinter.CTkSegmentedButton(self.slider_progressbar_frame)
-        # self.seg_button_1.grid(row=0, column=0, padx=(20, 10), pady=(10, 10), sticky="ew")
-        # self.progressbar_1 = customtkinter.CTkProgressBar(self.slider_progressbar_frame)
-        # self.progressbar_1.grid(row=1, column=0, padx=(20, 10), pady=(10, 10), sticky="ew")
-        # self.progressbar_2 = customtkinter.CTkProgressBar(self.slider_progressbar_frame)
-        # self.progressbar_2.grid(row=2, column=0, padx=(20, 10), pady=(10, 10), sticky="ew")
-        # self.slider_1 = customtkinter.CTkSlider(self.slider_progressbar_frame, from_=0, to=1, number_of_steps=4)
-        # self.slider_1.grid(row=3, column=0, padx=(20, 10), pady=(10, 10), sticky="ew")
-        # self.slider_2 = customtkinter.CTkSlider(self.slider_progressbar_frame, orientation="vertical")
-        # self.slider_2.grid(row=0, column=1, rowspan=5, padx=(10, 10), pady=(10, 10), sticky="ns")
-        # self.progressbar_3 = customtkinter.CTkProgressBar(self.slider_progressbar_frame, orientation="vertical")
-        # self.progressbar_3.grid(row=0, column=2, rowspan=5, padx=(10, 20), pady=(10, 10), sticky="ns")
+        self.seg_button_1 = customtkinter.CTkSegmentedButton(slider_progressbar_frame_ctrl)
+        self.seg_button_1.grid(row=0, column=0, padx=(20, 10), pady=(10, 10), sticky="ew")
+        self.progressbar_1 = customtkinter.CTkProgressBar(slider_progressbar_frame_ctrl)
+        self.progressbar_1.grid(row=1, column=0, padx=(20, 10), pady=(10, 10), sticky="ew")
+        self.progressbar_2 = customtkinter.CTkProgressBar(slider_progressbar_frame_ctrl)
+        self.progressbar_2.grid(row=2, column=0, padx=(20, 10), pady=(10, 10), sticky="ew")
+        self.slider_1 = customtkinter.CTkSlider(slider_progressbar_frame_ctrl, from_=0, to=1, number_of_steps=4)
+        self.slider_1.grid(row=3, column=0, padx=(20, 10), pady=(10, 10), sticky="ew")
+        self.slider_2 = customtkinter.CTkSlider(slider_progressbar_frame_ctrl, orientation="vertical")
+        self.slider_2.grid(row=0, column=1, rowspan=5, padx=(10, 10), pady=(10, 10), sticky="ns")
+        self.progressbar_3 = customtkinter.CTkProgressBar(slider_progressbar_frame_ctrl, orientation="vertical")
+        self.progressbar_3.grid(row=0, column=2, rowspan=5, padx=(10, 20), pady=(10, 10), sticky="ns")
 
         # create scrollable frame
         # self.scrollable_frame: ScrollableFrameCtrl  = ScrollableFrameCtrl(self, "CTkScrollableFrame")
@@ -189,22 +191,21 @@ class App(tkWin):
         self.scrollable_frame_switches[0].on()
         self.scrollable_frame_switches[4].on()
         self.radio_button_3.configure(state="disabled")
-        # self.appearance_mode_optionemenu.set("System")
-        # self.scaling_optionemenu.set("100%")
+        self.appearance_mode_optionemenu.set("System")
+        self.scaling_optionemenu.set("100%")
         # self.optionmenu_1.set("CTkOptionmenu")
         self.combobox_1.set_val("ComboBox")
-        # self.slider_1.configure(command=self.progressbar_2.set)
-        # self.slider_2.configure(command=self.progressbar_3.set)
-        # self.progressbar_1.configure(mode="indeterminnate")
-        # self.progressbar_1.start()
+        self.slider_1.configure(command=self.progressbar_2.set)
+        self.slider_2.configure(command=self.progressbar_3.set)
+        self.progressbar_1.configure(mode="indeterminnate")
+        self.progressbar_1.start()
         self.textbox.insert("0.0", "Textbox\n\n" + "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.\n\n" * 20)
-        # self.seg_button_1.configure(values=["SegmentedButton", "Value 2", "Value 3"])
-        # self.seg_button_1.set("Value 2")
+        self.seg_button_1.configure(values=["SegmentedButton", "Value 2", "Value 3"])
+        self.seg_button_1.set("Value 2")
 
     def open_input_dialog_event(self):
-        # dialog = customtkinter.CTkInputDialog(text="Type in a number:", title="CTkInputDialog")
-        # print("CTkInputDialog:", dialog.get_input())
-        pass
+        dialog = customtkinter.CTkInputDialog(text="Type in a number:", title="CTkInputDialog")
+        print("CTkInputDialog:", dialog.get_input())
 
     def open_calendar_dialog_event(self):
         # dialog = customtkinter.CTkInputDialog(text="Type in a number:", title="CTkInputDialog")
@@ -213,12 +214,11 @@ class App(tkWin):
         po(f"CalendarDialog: {dialog.get_datestr()}")
 
     def change_appearance_mode_event(self, new_appearance_mode: str):
-        # customtkinter.set_appearance_mode(new_appearance_mode)
-        pass
+        customtkinter.set_appearance_mode(new_appearance_mode)
 
     def change_scaling_event(self, new_scaling: str):
         new_scaling_float = int(new_scaling.replace("%", "")) / 100
-        # customtkinter.set_widget_scaling(new_scaling_float)
+        customtkinter.set_widget_scaling(new_scaling_float)
 
     def sidebar_button_event(self):
         print("sidebar_button click")
