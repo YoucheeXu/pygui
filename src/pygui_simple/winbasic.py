@@ -284,7 +284,7 @@ class Container(Widget, metaclass=abc.ABCMeta):
             self._msgs_hanlders.append((typ, [], hanlder))
         # pv(self._msgs_hanlders)
 
-    def process_message(self, idmsg: str, **kwargs: object) -> object:
+    def _process_filter_message(self, idmsg: str, **kwargs: object) -> object:
         for typ, msglst, hander in self._msgs_hanlders:
             if typ == 0:
                 ret = hander(idmsg, **kwargs)
@@ -299,22 +299,38 @@ class Container(Widget, metaclass=abc.ABCMeta):
                 ret = hander(idmsg, **kwargs)
                 if ret is not None:
                     return ret
+        return None
 
+    def _process_register_message(self, idmsg: str, **kwargs: object) -> object:
         funcs = self._eventhandler_dict.get(idmsg, None)
         if funcs is not None:
             ret = None
             for func in funcs:
                 ret = func(**kwargs)
             return ret
+        return None    
 
+    def _process_on_message(self, idmsg: str, **kwargs: object) -> object:
         names = self._handlers.get(idmsg)
         if names:
-            result: object = None
             for name in names:
                 handler = cast(EventHanlder, getattr(self, name))
                 # result = handler(idmsg, **kwargs)
                 result = handler(**kwargs)
-            return result  # 多播时返回最后一个处理函数的结果
+
+                if result is not None:
+                    return result
+        return None
+
+    def process_message(self, idmsg: str, **kwargs: object) -> object:
+        if ret := self._process_filter_message(idmsg, **kwargs):
+            return ret
+
+        if ret := self._process_register_message(idmsg, **kwargs):
+            return ret
+
+        if ret := self._process_on_message(idmsg, **kwargs):
+            return ret
 
         # if self._default_handler is not None:
         #     handler = getattr(self, self._default_handler)
@@ -322,6 +338,7 @@ class Container(Widget, metaclass=abc.ABCMeta):
 
         if self._owner is not None:
             return self._owner.process_message(idmsg, **kwargs)
+
         po(f"Container: undeal msg of {idmsg} with {kwargs}")
         return None
 
