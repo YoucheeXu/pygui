@@ -52,14 +52,10 @@ class PicsListviewCtrl(tkControl):
         frame.level = self.level+1
         imagepanel_list: list[ImagePanelCtrl] = []
         assert self._owner is not None
-        owner = cast(WinBasic, self._owner)
         for i, imagefile in enumerate(imagefile_list):
             imagefile = os.path.join(self._app_path, imagefile)
-            ctrl_cfg = owner.create_xml("ImagePanel", 
-                {"image": imagefile, 
-                "options": f"{{'height': {self._pic_size}, 'width': {self._pic_size}}}"})
-            image_panel = ImagePanelCtrl(frame, ctrl_cfg, owner)
-            image_panel.level = self.level+2
+            image_panel = ImagePanelCtrl(frame, imagefile, "", width=self._pic_size, height=self._pic_size)
+            image_panel.level = self.level + 2
             image_panel_ctrl = image_panel.control
             image_panel_ctrl.grid(row=i // self._num_column, column=i % self._num_column,
                 padx=self._spacing, pady=self._spacing)
