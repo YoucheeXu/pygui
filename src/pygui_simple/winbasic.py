@@ -34,6 +34,8 @@ class Widget:
 
     @property
     def owner(self):
+        if self._owner is None:
+            raise RuntimeError("owner is not set")
         return self._owner
 
     @owner.setter
