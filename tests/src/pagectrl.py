@@ -5,6 +5,8 @@ from ast import literal_eval
 from tkinter import ttk
 from typing import cast, override
 
+from pyutilities_simple.logit import pv
+
 from pygui_simple.tkwin.framectrl import FrameCtrl
 from pygui_simple.tkwin.scrollableframectrl import ScrollableFrameCtrl
 from pygui_simple.winbasic import Widget, WinBasic, on_message
@@ -15,7 +17,7 @@ class PageCtrl(WinBasic):
         self._main_frame: FrameCtrl = FrameCtrl(parent, width=width)
         self._ctrl: tk.Frame = self._main_frame.control
 
-        super().__init__()
+        super().__init__(owner.path)
 
         self._title: str = title
         self._owner = owner  # pyright: ignore[reportUnannotatedClassAttribute]
@@ -47,14 +49,14 @@ class PageCtrl(WinBasic):
         _ = back_btn.bind("<Button-1>", self._go_back)
 
         # Page Title Label
-        title_label = tk.Label(
+        self._title_label: tk.Label = tk.Label(
             nav_bar,
             text=self._title,
             # fg=COLORS["accent"],
             # bg="white",
             font=("Arial", 14, "bold")
         )
-        title_label.pack(side=tk.LEFT, padx=120)
+        self._title_label.pack(side=tk.LEFT, padx=120)
 
         # Edit button
         # self._edit_btn: ttk.Label = ttk.Label(
@@ -79,19 +81,25 @@ class PageCtrl(WinBasic):
 
         self._construct_children()
 
-    def _go_back(self, event: tk.Event):
+    @override
+    def title(self, val: str):
+        super().title(val)
+        _ = self._title_label.config(text=self._title)
+
+    def _go_back(self, event: tk.Event):  # pyright: ignore[reportUnusedParameter]
         pass
 
     def _construct_children(self):
         pass
 
-    def refresh(self):
+    def refresh(self, **kwargs: object):  # pyright: ignore[reportUnusedParameter]
         pass
 
-    def show(self):
+    def show(self, **kwagrs: object):
         self._alive = True
-        self.refresh()
-        cast(tk.Frame, self._main_frame.control).tkraise()
+        pv(kwagrs)
+        self.refresh(**kwagrs)
+        self._main_frame.control.tkraise()
 
     def hide(self):
         self._alive = False
@@ -116,10 +124,6 @@ class PageCtrl(WinBasic):
                 cast(tk.Widget, child).grid_configure(**(literal_eval(attr_dict["childOpt"])))
 
         # self.debug_print(f"{prefix}, layout: {attr_dict['layout']}")
-
-    def refresh_content(self):
-        canvas = self._scrollable_frame._canvas
-        _ = canvas.configure(scrollregion=canvas.bbox("all"))
 
     @on_message("global_click")
     def _on_global_click(self, **kwargs: object):  # pyright: ignore[reportUnusedParameter]

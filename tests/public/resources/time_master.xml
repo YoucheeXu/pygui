@@ -19,11 +19,13 @@
 	<Style text="BW.TLabel" options="{'background':'white'}"/>
 	<Notebook id="ntbMain" text="Notebook" layout="pack" pack="{'expand':True,'fill':'both'}">
 		<Tab id="tabHour" text="Hour">
-            <Frame id="frmHourHead" Width="400" Height="50" layout="pack" pack="{'side':'top','fill':'x'}" options="{'bg':'white'}">
-                <Label id="lblTitleHour" text="时间投资计划" layout="pack" pack="{'side':'left'}"/>
-                <Button id="btnNewHour" text="+" layout="pack" pack="{'side':'right'}"/>
+			<Frame id="frmMainHour" layout="grid" grid="{'row':0,'column':0,'sticky':'nsew'}">
+				<Frame id="frmHourHead" Width="400" Height="50" layout="pack" pack="{'side':'top','fill':'x'}" options="{'bg':'white'}">
+					<Label id="lblTitleHour" text="时间投资计划" layout="pack" pack="{'side':'left'}"/>
+					<Button id="btnNewHour" text="+" layout="pack" pack="{'side':'right'}"/>
+				</Frame>
+				<ScrollableFrame id="frmHourMain" Width="400" Height="500" layout="pack" pack="{'side':'top','expand':True,'fill':'both'}" options="{'bg':'white'}"/>
 			</Frame>
-			<ScrollableFrame id="frmHourMain" Width="400" Height="500" layout="pack" pack="{'side':'top','expand':True,'fill':'both'}" options="{'bg':'white'}"/>
 		</Tab>
 		<Tab id="tabTodo" text="Todo">
 			<Frame id="frmMainTodo" layout="grid" grid="{'row':0,'column':0,'sticky':'nsew'}">
@@ -46,10 +48,6 @@
 				<Frame id="frmShoppingTodo" options="{'bg':'white'}" layout="grid" grid="{'row':2,'column':0,'sticky':'nsew','padx':8,'pady':8}">
 					<Label id="lblTitleShopping" clickable="true" options="{'width':36,'style':'BW.TLabel'}" text="Shopping List" layout="grid" grid="{'row':0,'column':0,'sticky':'s','pady':(0,20)}"/>
 					<Label id="lblNumberShopping" clickable="true" options="{'width':36,'style':'BW.TLabel'}" text="15" layout="grid" grid="{'row':0,'column':0,'sticky':'n','pady':(20,0)}"/>
-				</Frame>
-				<Frame id="frmProject" options="{'bg':'white'}" layout="grid" grid="{'row':3,'column':0, 'columnspan':2, 'sticky':'nsew','padx':(8,12),'pady':8}">
-					<Label id="lblTitleProject" clickable="true" options="{'width':36,'style':'BW.TLabel'}" text="Project" layout="grid" grid="{'row':0,'column':0,'sticky':'s','pady':(0,20)}"/>
-					<Label id="lblNumberProject" clickable="true" options="{'width':36,'style':'BW.TLabel'}" text="15" layout="grid" grid="{'row':0,'column':0,'sticky':'n','pady':(20,0)}"/>
 				</Frame>
 			</Frame>
 		</Tab>

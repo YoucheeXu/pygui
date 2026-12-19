@@ -15,7 +15,7 @@ from pygui_simple.tkwin.scrollpickerctrl import (
 from pygui_simple.tkwin.tkcontrols import (
     LabelCtrl,
 )
-from pygui_simple.winbasic import Container, Widget, WinBasic, on_message
+from pygui_simple.winbasic import Widget, WinBasic, on_message
 
 
 class RecordHourDlg(DialogCtrl):
@@ -120,6 +120,7 @@ class RecordHourDlg(DialogCtrl):
             # clk = "00:" + clk
             h, m = divmod(int(clk), 60)
             clk = f"{h: 02d}:{m: 02d}"
+
         return clk
 
     @on_message("lblSelLastRecordHour")
@@ -146,7 +147,7 @@ class RecordHourDlg(DialogCtrl):
     def _confirm(self, **kwargs: object):
         hid = cast(int, kwargs["id"])
         detail = cast(PlanDataDict, kwargs["detail"])
-        owner = cast(Container, self.owner)
+        owner = self.owner
 
         lbl_day = cast(LabelCtrl, self.get_control("lblSelDayRecordHour"))
         day = lbl_day.get_text()

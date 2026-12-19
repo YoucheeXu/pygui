@@ -265,7 +265,7 @@ class TimeDatabase:
     def read_plans(self):
         """ _summary_
         """
-        for pid, name, note, tags, iid, fid, reminders, action, status, \
+        for pid, name, note, tags, iid, fid, reminders_str, action, status, \
             location, sums in cast(Generator[PlanSqlTuple],
                 self._database.each("SELECT * FROM PLANS")):
             geo = GeoSqlTuple(*literal_eval(location))
@@ -276,7 +276,7 @@ class TimeDatabase:
                 "tags": self._str2tags(tags),
                 "iid": self._str2icon(iid),
                 "fid": fid,
-                "reminders": deserialize_reminder_collection(reminders),
+                "reminders": deserialize_reminder_collection(reminders_str),
                 "action": ActTyp(action),
                 "status": StatusEnum(status),
                 "location": locate_at,
@@ -323,7 +323,7 @@ class TimeDatabase:
             tagstr,
             self._icon2str(icon),
             plandata["fid"],
-            "",
+            "{}",
             plandata["action"],
             plandata["status"],
             locstr,
@@ -369,7 +369,7 @@ class TimeDatabase:
         Args:
             pid (int): _description_
         """
-        sql = f"DELETE FROM PLANS WHERE eid='{pid}'"
+        sql = f"DELETE FROM PLANS WHERE pid='{pid}'"
         pv(sql)
         _ = self._database.execute1(sql)
 

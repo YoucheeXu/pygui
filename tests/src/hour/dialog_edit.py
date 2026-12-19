@@ -3,15 +3,16 @@ import xml.etree.ElementTree as et
 from typing import cast, override
 from uuid import uuid4
 
-from pyutilities_simple.logit import pe, po, pv
+from pyutilities_simple.logit import pe, po, pv  # pyright: ignore[reportUnusedImport]
 from src.database.time_database import TimeDatabase
 from src.database.time_database_type import (
     IconTuple,
+    PlanDataDict,
     ReminderDataDict,
-    clockstr2reminder,
+    TimeUnit,
     default_reminder_data,
     reminder2str,
-    schedulestr2reminder,
+    str2time,
 )
 from src.hour.hour_type import Reminder, ReminderStatusEnum
 
@@ -51,7 +52,7 @@ class EditHourDlg(tkDialogCtrl):
         }
         self._frm_moreclock: FrameCtrl | None  = None
 
-    def _add_clockctrl(self, eid: int, clkstr: str, isnew: bool = True):
+    def _add_clockctrl(self, eid: int, clock_str: str, reminder_data: ReminderDataDict, is_new: bool = True):
         cid = len(self._reminders)
         if eid:
             image_act = "resources\\del.png"
@@ -84,7 +85,7 @@ class EditHourDlg(tkDialogCtrl):
         )
 
         lblinfo_xml = self.create_xml("Label", {"id": id_lblinfo,
-            "text": clkstr, "clickable": "true",
+            "text": clock_str, "clickable": "true",
             "options": "{'style':'BW.TLabel'}"}, frmitem_xml)
         _, lbl_info = self.create_control(frm_item, lblinfo_xml, 2)
         self.assemble_control(lbl_info, {"layout":"grid",
@@ -96,11 +97,10 @@ class EditHourDlg(tkDialogCtrl):
         )
 
         if eid:
-            data = clockstr2reminder(clkstr)
             reminder: Reminder = {
                 "eid": eid,
-                "data": data,
-                "status": ReminderStatusEnum.NEW if isnew else ReminderStatusEnum.HOLD
+                "data": reminder_data,
+                "status": ReminderStatusEnum.NEW if is_new else ReminderStatusEnum.HOLD
             }
             self._reminders.append(reminder)
 
@@ -109,14 +109,13 @@ class EditHourDlg(tkDialogCtrl):
         po(f"_edithourdlg_beforego: {kwargs}")
         fid = cast(int, kwargs["fid"])
         self._old_fid = fid
-        hid = cast(int, kwargs["id"])
+        hid = cast(int, kwargs["hid"])
         self._hid = hid
-        db = cast(TimeDatabase, kwargs["db"])
-        owner = cast(Container, self.owner)
+        owner = self.owner
 
         if fid != -1:
             lbl_father = cast(LabelCtrl, self.get_control("lblSelFatherEditHour"))
-            detail_father = self._get_hourdetail(db, fid)
+            detail_father = cast(PlanDataDict, owner.process_message("GetHourDetail", hid=fid))
             name_father = detail_father["name"]
             pv(name_father)
             lbl_father['text'] = name_father
@@ -133,7 +132,7 @@ class EditHourDlg(tkDialogCtrl):
             grp, idx = 0, 0
         else:
             self.title("Edit Item")
-            detail = self._get_hourdetail(db, hid)
+            detail = cast(PlanDataDict, owner.process_message("GetHourDetail", hid=hid))
             pv(detail)
 
             ent_name = cast(EntryCtrl, self.get_control("txtItemEditHour"))
@@ -143,17 +142,17 @@ class EditHourDlg(tkDialogCtrl):
             lbl_clock = cast(LabelCtrl, self.get_control("lblClockEditHour"))
             schedule_str = ""
             i = 0
-            for eid, reminderdata in detail["reminders"].items():
-                if reminderdata["clk_time"]:
-                    clk_str, _ = reminder2str(reminderdata)
+            for eid, reminder_data in detail["reminders"].items():
+                if reminder_data["clk_time"]:
+                    clk_str, _ = reminder2str(reminder_data)
                     lbl_clock['text'] = "提醒已开启"
                     lbl_addclock.hide()
-                    self._add_clockctrl(eid, clk_str, False)
+                    self._add_clockctrl(eid, clk_str, reminder_data, False)
                     i += 1
                 else:
-                    _, schedule_str = reminder2str(reminderdata)
+                    _, schedule_str = reminder2str(reminder_data)
                     self._schedule["eid"] = eid
-                    self._schedule["data"] = reminderdata
+                    self._schedule["data"] = reminder_data
 
             if i <= 0:
                 lbl_clock['text'] = "定时提醒"
@@ -163,7 +162,7 @@ class EditHourDlg(tkDialogCtrl):
             else:
                 sls_clock.set_state(True)
                 sls_clock.show()
-                self._add_clockctrl(0, "点击添加更多提醒时间")
+                self._add_clockctrl(0, "点击添加更多提醒时间", default_reminder_data())
 
             lbl_selschedule = cast(LabelCtrl, self.get_control("lblSelScheduleEditHour"))
             lbl_selschedule['text'] = schedule_str if schedule_str else "选择时间投入计划"
@@ -185,9 +184,9 @@ class EditHourDlg(tkDialogCtrl):
     @override
     def _confirm(self, **kwargs: object):
         po(f"_edithourdlg_confirm: {kwargs}")
-        owner = cast(Container, self.owner)
+        owner = self.owner
         fid = cast(int, kwargs["fid"])
-        hid = cast(int, kwargs["id"])
+        hid = cast(int, kwargs["hid"])
 
         reminders: dict[int, ReminderDataDict] = {}
         for reminder in self._reminders:
@@ -214,7 +213,7 @@ class EditHourDlg(tkDialogCtrl):
                     _ = owner.process_message("NewClock", hid=hid, name=name, reminder=data)
                     sum_clock_str += " " + clk_str
                 elif status == ReminderStatusEnum.MODIFY:
-                    _ = owner.process_message("ModifyClock", id=hid, eid=eid,
+                    _ = owner.process_message("ModifyClock", hid=hid, eid=eid,
                     clk_time=clk_time, custom=custom, clk_str=clk_str)
                     sum_clock_str += " " + clk_str
                 elif status == ReminderStatusEnum.DELETE:
@@ -224,19 +223,21 @@ class EditHourDlg(tkDialogCtrl):
 
             _ = owner.process_message("SumClock", clock_str=sum_clock_str)
 
-            if self._schedule["status"] == ReminderStatusEnum.MODIFY:
-                _ = owner.process_message("ModifySchedule", hid=hid, eid=self._schedule["eid"], reminder=self._schedule["data"])
-            elif self._schedule["status"] == ReminderStatusEnum.NEW:
-                _ = owner.process_message("NewSchedule", hid=hid, reminder=self._schedule["data"])
-            elif self._schedule["status"] == ReminderStatusEnum.DELETE:
-                _ = owner.process_message("DelSchedule", hid=hid, eid=self._schedule["eid"])
+            if self._schedule["eid"] > 0:
+                if self._schedule["status"] == ReminderStatusEnum.MODIFY:
+                    _ = owner.process_message("ModifySchedule", hid=hid, eid=self._schedule["eid"], schedule=self._schedule["data"])
+                elif self._schedule["status"] == ReminderStatusEnum.DELETE:
+                    _ = owner.process_message("DelSchedule", hid=hid, eid=self._schedule["eid"])
+            else:
+                if self._schedule["status"] == ReminderStatusEnum.NEW:
+                    _ = owner.process_message("NewSchedule", hid=hid, schedule=self._schedule["data"])
 
             lst_itemimage = cast(PicsListviewCtrl,
                 self.get_control("lstImageEditHour"))
             grp, idx = lst_itemimage.get_selected()
             if IconTuple(grp, idx) != self._old_iid:
                 _ = owner.process_message("changeItemImage",
-                    id=hid, group=grp, index=idx)
+                    hid=hid, group=grp, index=idx)
         else:   # New item
             lst_itemimage = cast(PicsListviewCtrl,
                 self.get_control("lstImageEditHour"))
@@ -266,6 +267,7 @@ class EditHourDlg(tkDialogCtrl):
             _type_: _description_
         """
         plandata = db.get_plandata(hid)
+
         return plandata
 
     def _del_clock(self, cid: int):
@@ -307,78 +309,87 @@ class EditHourDlg(tkDialogCtrl):
         sls_clock.show()
         sls_clock.set_state(True)
         eid = uuid4().int
-        clkstr = "Everyday 14:00"
-        self._add_clockctrl(eid, clkstr, True)
+        clock_str = "Everyday 14:00"
+        reminder_data = default_reminder_data()
+        reminder_data["clk_time"] = str2time("14:00")
+        reminder_data["every"] = 1
+        reminder_data['unit'] = TimeUnit.DAY
+        self._add_clockctrl(eid, clock_str, reminder_data, True)
         if not self._frm_moreclock:
-            self._add_clockctrl(0, "点击添加更多提醒时间")
+            self._add_clockctrl(0, "点击添加更多提醒时间", default_reminder_data())
+
         return True
 
     @on_message("btnMoreClockEditHour", "lblMoreClockEditHour")
     def on_more_clock(self, **_: object):
         eid = uuid4().int
-        clkstr = "Everyday 14:00"
-        self._add_clockctrl(eid, clkstr, True)
+        clock_str = "Everyday 14:00"
+        reminder_data = default_reminder_data()
+        reminder_data["clk_time"] = str2time("14:00")
+        reminder_data["every"] = 1
+        reminder_data['unit'] = TimeUnit.DAY
+        self._add_clockctrl(eid, clock_str, reminder_data, True)
         if self._frm_moreclock:
             self._frm_moreclock.control.grid_configure(row=len(self._reminders)+1)
+
         return True
 
     @on_message("lblSelScheduleEditHour")
     def on_edit_schedule(self, **kwargs: object):
         kwargs.update(self._extral_msg)
-        owner = cast(Container, self.owner)
         x, y = cast(tuple[int, int], kwargs["mousepos"])
         lbl_selschedule = cast(LabelCtrl, self.get_control("lblSelScheduleEditHour"))
-        old_schedulestr = lbl_selschedule.get_text()
-        schedule_str = old_schedulestr
-        if old_schedulestr == "选择时间投入计划":
+        old_schedule_str = lbl_selschedule.get_text()
+        schedule = self._schedule["data"]
+        if old_schedule_str == "选择时间投入计划":
             schedule_str = "Workday 15m"
-        kwargs.update({"schedulestr": schedule_str})
-        schedule_str = cast(str, owner.process_message("ShowSelScheduleDlg", owner=self,
-            pos=(x+20,y+20), options=kwargs))
+        new_schedule = cast(ReminderDataDict, self.owner.process_message("ShowSelScheduleDlg", owner=self,
+            pos=(x+20,y+20), schedule=schedule, **kwargs))
+        _, schedule_str = reminder2str(new_schedule)
         pv(schedule_str)
-        pv(old_schedulestr)
-        if schedule_str != old_schedulestr:
+        pv(old_schedule_str)
+        if schedule_str != old_schedule_str:
+            schedule_str = "选择时间投入计划" if not schedule_str else schedule_str
             lbl_selschedule.set_text(schedule_str)
-            if schedule_str:
-                reminder = schedulestr2reminder(schedule_str)
-                pv(reminder)
-                self._schedule["data"] = reminder
-                if old_schedulestr == "选择时间投入计划":
+            if new_schedule["every"] != 0:
+                self._schedule["data"] = new_schedule
+                if old_schedule_str == "选择时间投入计划":
                     self._schedule["status"] = ReminderStatusEnum.NEW
                 else:
                     self._schedule["status"] = ReminderStatusEnum.MODIFY
             else:
                 self._schedule["data"] = default_reminder_data()
                 self._schedule["status"] = ReminderStatusEnum.DELETE
+    
         return True
 
     @on_message("btnDelItemEditHour")
     def on_del_hour(self, **_: object):
-        owner = cast(Container, self.owner)
-        iid = cast(int, owner.process_message("getId"))
+        iid = cast(int, self.owner.process_message("getId"))
         self.destroy()
-        return owner.process_message("deleteItem", id=iid)
+
+        return self.owner.process_message("deleteItem", hid=iid)
 
     @override
     def process_message(self, idmsg: str, **kwargs: object):
-        owner = cast(Container, self.owner)
         if idmsg.startswith("btnDelClock"):
             cid = int(idmsg[11:12])
             self._del_clock(cid)
         elif idmsg.startswith("lblClock"):
             cid = int(idmsg[8: -8])
             lbl_clk = cast(LabelCtrl, self.get_control(idmsg))
-            oldclkstr = cast(str, lbl_clk['text'])
+            old_clock_str = cast(str, lbl_clk['text'])
+            reminder = self._reminders[cid]["data"]
             x, y = cast(tuple[int, int], kwargs["mousepos"])
-            kwargs.update({"clkstr": oldclkstr})
-            clkstr = cast(str, owner.process_message("showSelClockDlg", owner=self,
-                pos=(x+20,y+20), options=kwargs))
-            if clkstr != oldclkstr:
-                lbl_clk['text'] = clkstr
-                reminder = clockstr2reminder(clkstr)
-                self._reminders[cid]["data"] = reminder
+            new_reminder = cast(ReminderDataDict, self.owner.process_message("ShowSelClockDlg", owner=self,
+                mousepos=(x+20,y+20), reminder=reminder))
+            clock_str, _ = reminder2str(new_reminder)
+            if clock_str != old_clock_str:
+                lbl_clk['text'] = clock_str
+                self._reminders[cid]["data"] = new_reminder
                 if self._reminders[cid]["status"] != ReminderStatusEnum.NEW:
                     self._reminders[cid]["status"] = ReminderStatusEnum.MODIFY
         else:
             return super().process_message(idmsg, **kwargs)
+    
         return True
