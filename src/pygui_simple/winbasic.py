@@ -348,7 +348,7 @@ class SupportsWrite(Protocol[_T_contra]):
     def write(self, s: _T_contra, /) -> object: ...
 
 class WinBasic(Container, metaclass=abc.ABCMeta):
-    def __init__(self, app_path: str = "", xmlfile: str = ""):
+    def __init__(self, app_path: str = "", xmlfile: str = "", owner: Container | None = None):
         title = ""
         w, h = 0, 0
         if xmlfile:
@@ -358,7 +358,7 @@ class WinBasic(Container, metaclass=abc.ABCMeta):
             title = win_attr["Title"]
             if "Width" in win_attr:
                 w, h = int(win_attr["Width"]), int(win_attr["Height"])
-        super().__init__()
+        super().__init__(owner)
 
         self._app_path: str = app_path
         self._is_debug: bool = False
