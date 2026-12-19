@@ -39,7 +39,7 @@ class PicsListviewCtrl(tkControl):
         return cast(ttk.Frame, self._control)
 
     def add_imagegroup(self, title: str, image_file_list: list[str]):
-        frame = LabelFrameCtrl(self, f"btnItem{title}")
+        frame = LabelFrameCtrl(self, title)
         frame.level = self.level+1
         image_panel_list: list[ImagePanelCtrl] = []
         for i, image_file in enumerate(image_file_list):
