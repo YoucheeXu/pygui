@@ -132,11 +132,12 @@ class tkControl(Control):
         # self.debug_print(f"{prefix}, layout: {attr_dict['layout']}")
 
     @override
-    def watch_event(self, event: str, msg: str | None = None):
+    def watch_event(self, event: str, msg: str | None = None, **kwargs: object):
         idmsg = msg if msg else self._idself
         def handler(event: tk.Event):
             if self._owner:
-                _ = self._owner.process_message(idmsg, id=self._idself, event=event)
+                _ = self._owner.process_message(idmsg,
+                        id=self._idself, event=event, **kwargs)
         _ = self._tkctrl.bind(event, handler)
 
     @override

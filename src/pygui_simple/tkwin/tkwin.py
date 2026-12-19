@@ -174,7 +174,7 @@ class tkWin(Window):
         _ = self.process_message("KeyPress", key=event.keysym, ctrl=ctrl, shift=shift)
 
     @override
-    def watch_event(self, event: str, msg: str | None = None):
+    def watch_event(self, event: str, msg: str | None = None, **kwargs: object):
         match event:
             case "WindowResize":
                 _ = self._win.bind("<Configure>", self._on_winresize)
@@ -184,7 +184,7 @@ class tkWin(Window):
                 idmsg = f"Global{event[1:-1]}"
                 def handler(event: tk.Event):
                     if self._owner:
-                        _ = self._owner.process_message(idmsg, event=event)
+                        _ = self._owner.process_message(idmsg, event=event, **kwargs)
                 _ = self._win.bind(event, handler)
 
     def exit(self, **_: object):

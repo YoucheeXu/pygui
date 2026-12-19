@@ -60,12 +60,13 @@ class Widget:
     def level(self, val: int):
         self._level = val
 
-    def watch_event(self, event: str, msg: str | None = None):  # pyright: ignore[reportUnusedParameter]
+    def watch_event(self, event: str, msg: str | None = None, **kwargs: object):  # pyright: ignore[reportUnusedParameter]
         """ Watch for a event, send the given message to owner on trigger.
 
         Args:
             event (str): Tk event sequence (e.g. "<Button-1>")
             msg (str): message id, when event was trigger, it will be posted to owner
+            kwargs(object): extra message which want to be passed to owner
         """
         pass  # noqa: PIE790
 
