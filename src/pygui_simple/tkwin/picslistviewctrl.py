@@ -15,54 +15,45 @@ from pygui_simple.winbasic import (
 
 
 # TODO: Tip
-@WidgetRegistry.register("PicsListview")
 class PicsListviewCtrl(tkControl):
-    def __init__(self, parent: Widget, ctrl_cfg: et.Element, owner: WinBasic):
+    def __init__(self, parent: Widget,
+            *, num_column: int, pic_size: int, app_path: str = "", **kwargs: Any):
         master = cast(tk.Misc, parent.control)
-        attr_dict = ctrl_cfg.attrib
-        options: dict[str, Any] = {}
-        if "options" in attr_dict:
-            options = eval(attr_dict["options"])
-
-        ctrl = ttk.Frame(master, **options)
+        ctrl = ttk.Frame(master, **kwargs)
         super().__init__(ctrl)
+
+        self._app_path: str = app_path
         self._image_group: list[LabelFrameCtrl] = []
-        self._imagepanel_llist: list[list[ImagePanelCtrl]] = []
-        self._num_column: int = int(attr_dict["num_column"])
-        self._pic_size: int = int(attr_dict["pic_size"])
-        self._app_path: str = owner.path
+        self._image_panel_llist: list[list[ImagePanelCtrl]] = []
+        self._num_column: int = num_column
+        self._pic_size: int = pic_size
         self._grp_seld: int = 0
         self._idx_seld: int = 0
         self._idx_lstseld: list[int] = [0, 0]
         self._spacing: int = int(self._pic_size/10)
         self._groupidx: int = 0
 
-        if "id" in attr_dict:
-            self._idctrl: str = attr_dict["id"]
-        else:
-            raise RuntimeError("No id")
-
     @property
     @override
     def control(self):
         return cast(ttk.Frame, self._control)
 
-    def add_imagegroup(self, title: str, imagefile_list: list[str]):
+    def add_imagegroup(self, title: str, image_file_list: list[str]):
         frame = LabelFrameCtrl(self, f"btnItem{title}")
         frame.level = self.level+1
-        imagepanel_list: list[ImagePanelCtrl] = []
-        assert self._owner is not None
-        for i, imagefile in enumerate(imagefile_list):
-            imagefile = os.path.join(self._app_path, imagefile)
-            image_panel = ImagePanelCtrl(frame, imagefile, "", width=self._pic_size, height=self._pic_size)
+        image_panel_list: list[ImagePanelCtrl] = []
+        for i, image_file in enumerate(image_file_list):
+            image_file = os.path.join(self._app_path, image_file)
+            image_panel = ImagePanelCtrl(frame,
+                image_file, "", width=self._pic_size, height=self._pic_size)
             image_panel.level = self.level + 2
             image_panel_ctrl = image_panel.control
             image_panel_ctrl.grid(row=i // self._num_column, column=i % self._num_column,
                 padx=self._spacing, pady=self._spacing)
             _= image_panel_ctrl.bind("<Button-1>",
                 lambda e, grp=self._groupidx, idx=i: self.select(grp, idx))
-            imagepanel_list.append(image_panel)
-        self._imagepanel_llist.append(imagepanel_list)
+            image_panel_list.append(image_panel)
+        self._image_panel_llist.append(image_panel_list)
         frame.control.pack()
         self._image_group.append(frame)
         self._groupidx += 1
@@ -72,12 +63,12 @@ class PicsListviewCtrl(tkControl):
         self._grp_seld = grp
         self._idx_seld = idx
 
-        old_imagepanle = self._imagepanel_llist[self._idx_lstseld[0]][self._idx_lstseld[1]]
-        _ = old_imagepanle.configure(highlightthickness=0)
-        imagepanel = self._imagepanel_llist[self._grp_seld][self._idx_seld]
-        _ = imagepanel.configure(highlightbackground="blue", highlightthickness=2)
-        assert self._owner is not None
-        _ = self._owner.process_message(self._idctrl, event="clicked",
+        old_image_panle = self._image_panel_llist[self._idx_lstseld[0]][self._idx_lstseld[1]]
+        _ = old_image_panle.configure(highlightthickness=0)
+        image_panel = self._image_panel_llist[self._grp_seld][self._idx_seld]
+        _ = image_panel.configure(highlightbackground="blue", highlightthickness=2)
+
+        _ = self.owner.process_message(self._idself, event="clicked",
             group=self._grp_seld, index=self._idx_seld)
 
     def get_selected(self) -> tuple[int, int]:
@@ -86,10 +77,10 @@ class PicsListviewCtrl(tkControl):
     @override
     def destroy(self):
         # po(f"PicsListviewCtrl {self._idself} destroy")
-        for group in self._imagepanel_llist:
+        for group in self._image_panel_llist:
             for image in group:
                 image.destroy()
-        self._imagepanel_llist.clear()
+        self._image_panel_llist.clear()
         for frm in self._image_group:
             frm.destroy()
         self._image_group.clear()
@@ -97,3 +88,15 @@ class PicsListviewCtrl(tkControl):
         self._grp_seld = 0
         self._idx_seld = 0
         super().destroy()
+
+
+@WidgetRegistry.register("PicsListview")
+class tkPicsListviewCtrl(PicsListviewCtrl):
+    def __init__(self, parent: Widget, ctrl_cfg: et.Element, owner: WinBasic):
+        attr_dict = ctrl_cfg.attrib
+        options: dict[str, Any] = {}
+        if "options" in attr_dict:
+            options = eval(attr_dict["options"])
+
+        super().__init__(parent, num_column=int(attr_dict["num_column"]),
+            pic_size=int(attr_dict["pic_size"]), app_path=owner.path, **options)
