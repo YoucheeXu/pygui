@@ -33,6 +33,10 @@ class PicsListviewCtrl(tkControl):
         self._spacing: int = int(self._pic_size/10)
         self._groupidx: int = 0
 
+        self._watch_select: bool = False
+        self._kwargs: dict[str, object] = {}
+        self._idmsg: str = ""
+
     @property
     @override
     def control(self):
@@ -68,11 +72,19 @@ class PicsListviewCtrl(tkControl):
         image_panel = self._image_panel_llist[self._grp_seld][self._idx_seld]
         _ = image_panel.configure(highlightbackground="blue", highlightthickness=2)
 
-        _ = self.owner.process_message(self._idself, event="clicked",
-            group=self._grp_seld, index=self._idx_seld)
+        if self._watch_select:
+            _ = self.owner.process_message(self._idmsg,
+                id=self._idself, iid=(self._grp_seld, self._idx_seld), source=None, deliverer=None, **self._kwargs)
 
     def get_selected(self) -> tuple[int, int]:
         return self._grp_seld, self._idx_seld
+
+    @override
+    def watch_event(self, event: str, msg: str | None = None, **kwargs: object):
+        if event == "Select":
+            self._watch_select = True
+            self._idmsg = msg if msg else self._idself
+            self._kwargs = kwargs
 
     @override
     def destroy(self):
