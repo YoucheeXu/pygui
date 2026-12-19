@@ -286,16 +286,10 @@ class Container(Widget, metaclass=abc.ABCMeta):
 
     def _process_filter_message(self, idmsg: str, **kwargs: object) -> object:
         for typ, msglst, hander in self._msgs_hanlders:
-            if typ == 0:
-                ret = hander(idmsg, **kwargs)
-                if ret is not None:
-                    return ret
-            elif typ == 1:
-                if idmsg in msglst:
-                    ret = hander(idmsg, **kwargs)
-                    if ret is not None:
-                        return ret
-            elif typ == -1 and idmsg not in msglst:
+            ok = (typ == 0
+                  or (typ == 1 and idmsg in msglst)
+                  or (typ == -1 and idmsg not in msglst))
+            if ok:
                 ret = hander(idmsg, **kwargs)
                 if ret is not None:
                     return ret
