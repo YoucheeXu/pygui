@@ -317,13 +317,16 @@ class Container(Widget, metaclass=abc.ABCMeta):
         return None
 
     def process_message(self, idmsg: str, **kwargs: object) -> object:
-        if ret := self._process_filter_message(idmsg, **kwargs):
+        ret = self._process_filter_message(idmsg, **kwargs)
+        if ret is not None:
             return ret
 
-        if ret := self._process_register_message(idmsg, **kwargs):
+        ret = self._process_register_message(idmsg, **kwargs)
+        if ret is not None:
             return ret
 
-        if ret := self._process_on_message(idmsg, **kwargs):
+        ret = self._process_on_message(idmsg, **kwargs)
+        if ret is not None:
             return ret
 
         # if self._default_handler is not None:
