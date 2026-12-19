@@ -85,6 +85,10 @@ class SlideSwitchCtrl(tkControl):
         # Initialize slider position based on default state
         self._current_slider_x = float(self.__slider_off_x) if not default_state else float(self.__slider_on_x)
 
+        self._watch_switch: bool = False
+        self._idmsg: str = ""
+        self._kwargs: dict[str, object] = {}
+
         # Initial render and event binding
         self._redraw_all()
         self._bind_events()
@@ -360,10 +364,20 @@ class SlideSwitchCtrl(tkControl):
         self.on_state_changed(state)
 
     def on_state_changed(self, state: bool):
-        # self._state = state
+        if self._watch_switch:
+            _ = self.owner.process_message(idmsg=self._idmsg,
+                id=self._idself, val=state, source=None, deliverer=None, **self._kwargs)
+
         # Trigger callback if state changed
         if self._callback:
             self._callback(state)
+
+    @override
+    def watch_event(self, event: str, msg: str | None = None, **kwargs: object):
+        if event == "Switch":
+            self._watch_switch = True
+            self._idmsg = msg if msg else self._idself
+            self._kwargs = kwargs
 
     def on(self, animate: bool = True):
         self.set_state(True, animate)
@@ -375,6 +389,7 @@ class SlideSwitchCtrl(tkControl):
     def destroy(self):
         cast(tk.Canvas, self._control).destroy()
         return super().destroy()
+
 
 @WidgetRegistry.register("SlideSwitch")
 class tkSlideSwitchCtrl(SlideSwitchCtrl):
@@ -393,14 +408,3 @@ class tkSlideSwitchCtrl(SlideSwitchCtrl):
         # callback = None # callback: Callable[[bool], None] | None = None
 
         super().__init__(parent, **options)
-
-        if "id" in attr_dict:
-            self._idctrl: str = attr_dict["id"]
-        else:
-            raise RuntimeError("No id")
-
-    @override
-    def on_state_changed(self, state: bool):
-        assert self._owner is not None
-        _ = self._owner.process_message(self._idctrl, event="Changed", val=state)
-        return super().on_state_changed(state)
