@@ -5,8 +5,6 @@ from ast import literal_eval
 from tkinter import ttk
 from typing import cast, override
 
-from pyutilities_simple.logit import pv
-
 from pygui_simple.tkwin.framectrl import FrameCtrl
 from pygui_simple.tkwin.scrollableframectrl import ScrollableFrameCtrl
 from pygui_simple.winbasic import Widget, WinBasic, on_message
@@ -17,10 +15,9 @@ class PageCtrl(WinBasic):
         self._main_frame: FrameCtrl = FrameCtrl(parent, width=width)
         self._ctrl: tk.Frame = self._main_frame.control
 
-        super().__init__(owner.path)
+        super().__init__(owner.path, "", owner)
 
         self._title: str = title
-        self._owner = owner  # pyright: ignore[reportUnannotatedClassAttribute]
         self._alive: bool = False
 
         # -------------------------- Grid Layout (Key to Fill Remaining Space) -------------------------
@@ -97,7 +94,6 @@ class PageCtrl(WinBasic):
 
     def show(self, **kwagrs: object):
         self._alive = True
-        pv(kwagrs)
         self.refresh(**kwagrs)
         self._main_frame.control.tkraise()
 
@@ -132,6 +128,7 @@ class PageCtrl(WinBasic):
     @override
     def destroy(self, **kwargs: object):
         return super().destroy(**kwargs)
+
 
 class tkPageCtrl(PageCtrl):
     def __init__(self, parent: Widget, ctrl_cfg: et.Element, owner: WinBasic):

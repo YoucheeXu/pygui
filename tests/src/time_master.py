@@ -7,6 +7,7 @@ from threading import Thread
 from typing import cast
 
 from src.hour.hour_tab import HourTab
+from src.project.project_tab import ProjectTab
 from src.schedule import Schedule
 from src.todo.todo_tab import TodoTab
 
@@ -46,6 +47,7 @@ class TimeMasterApp:
 
         self._tab_hour: HourTab = HourTab(self._gui, self._schedule)
         self._tab_todo: TodoTab = TodoTab(self._gui, self._schedule)
+        self._tab_project: ProjectTab = ProjectTab(self._gui, self._schedule)
 
     def open_user(self, usr_path: str):
         """ _summary_
@@ -64,6 +66,12 @@ class TimeMasterApp:
             self._tab_todo.new_todos(todo_db_path)
         else:
             self._tab_todo.open_todos(todo_db_path)
+
+        projects_db_path = os.path.join(usr_path, "projects.db")
+        if not os.path.isfile(projects_db_path):
+            self._tab_project.new_projects(projects_db_path)
+        else:
+            self._tab_project.open_projects(projects_db_path)
 
         self._schedule.event_to_agenda()
 
@@ -122,4 +130,5 @@ class TimeMasterApp:
         """
         self._tab_hour.destroy(**kwargs)
         self._tab_todo.destroy(**kwargs)
+        self._tab_project.destroy(**kwargs)
         print("App exit!")

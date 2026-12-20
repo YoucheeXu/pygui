@@ -70,7 +70,7 @@ class TodayTodoPage(BaseTodoPage):
         # )
         # self._stats_label.pack(anchor="w")
 
-        self._todo_container: tk.Frame = self._scrollable_frame.control
+        self._todos_container: tk.Frame = self._scrollable_frame.control
 
         # setup_add_todo
         add_frame = tk.Frame(self._content_frame.control, bg=COLORS["background"], height=60)
@@ -130,17 +130,17 @@ class TodayTodoPage(BaseTodoPage):
         sorted_todos = self._todos_data
 
         today =  datetime.date.today()
-        for tid, tododata in sorted_todos.items():
+        for tid, todo_data in sorted_todos.items():
             group_key = "no_reminder"
-            if tododata["reminder_id"] !=0:
-                for reminder_info in tododata["reminder_infos"]:
+            if todo_data["reminder_id"] !=0:
+                for reminder_info in todo_data["reminder_infos"]:
                     if not reminder_info["completed"]:
                         group_key = self.get_todo_time_group(reminder_info["clock_time"])
                         break
-            reminder_idx = self._find_next_reminder(tododata)
+            reminder_idx = self._find_next_reminder(todo_data)
             tudu: Todo = {
                 "tid": tid,
-                "data": tododata,
+                "data": todo_data,
                 "day": today,
                 "reminder_idx": reminder_idx
             }
@@ -162,7 +162,7 @@ class TodayTodoPage(BaseTodoPage):
         else:
             title = "No reminder"
 
-        title_frame = tk.Frame(self._todo_container, bg=COLORS["background"], height=30, width=400)
+        title_frame = tk.Frame(self._todos_container, bg=COLORS["background"], height=30, width=400)
         title_frame.pack(fill="x", padx=20, pady=(15, 5))
 
         tk.Label(
@@ -173,11 +173,11 @@ class TodayTodoPage(BaseTodoPage):
         return title_frame
 
     def render_todo_list(self) -> None:
-        if not self._todo_container:
+        if not self._todos_container:
             return
 
         # Clear existing items
-        for widget in self._todo_container.winfo_children():
+        for widget in self._todos_container.winfo_children():
             widget.destroy()
         self._todo_items.clear()
 
@@ -194,7 +194,7 @@ class TodayTodoPage(BaseTodoPage):
         has_any_todo = any(len(v) > 0 for v in grouped_todos.values())
         if not has_any_todo:
             empty_label = tk.Label(
-                self._todo_container, text="No todos yet! Add one below.",
+                self._todos_container, text="No todos yet! Add one below.",
                 font=FONT_CONFIG["body"], bg=COLORS["background"], fg=COLORS["secondary_text"]
             )
             empty_label.pack(pady=50)
@@ -211,19 +211,21 @@ class TodayTodoPage(BaseTodoPage):
 
             for idx, todo in enumerate(tudus_in_group):
                 show_divider = (idx < len(tudus_in_group) - 1)
-                tudu_item = TodoItem(self._todo_container, todo, self, width=self._width, show_divider=show_divider)
+                tudu_item = TodoItem(self._todos_container, todo, self, width=self._width, show_divider=show_divider)
                 self._todo_items[todo["tid"]] = tudu_item
 
         # Update scroll region
-        self._todo_container.update_idletasks()
+        self._todos_container.update_idletasks()
 
     @override
     def refresh(self, **kwargs: object):
+        if "todos" in kwargs:
+            self._todos_data = cast(TodosDict, kwargs["todos"])
         self._todo_items.clear()
         self.render_todo_list()
         # self.update_stats()
 
-    def _on_add_todo(self, event: tk.Event | None = None) -> None:
+    def _on_add_todo(self, _0: tk.Event | None = None) -> None:
         if not self._todo_entry:
             return
 
@@ -233,12 +235,12 @@ class TodayTodoPage(BaseTodoPage):
             return
 
         # Create new todo
-        plandata = default_plan_data()
-        plandata['name'] = text
+        plan_data = default_plan_data()
+        plan_data['name'] = text
         # eid = uuid.uuid4().int
         eid = 0
         now = datetime.datetime.now()
-        reminderdata: ReminderDataDict = {
+        reminder_data: ReminderDataDict = {
             "clk_time": None,
             "bgn_time": None,  # Default
             "duration": 0,
@@ -248,21 +250,21 @@ class TodayTodoPage(BaseTodoPage):
             "cycbgn_dtime": now,  # Default
             "cycend_dtime": None   # Default
         }
-        plandata["reminders"][eid] = reminderdata
+        plan_data["reminders"][eid] = reminder_data
 
         new_todo: TodoData = {
-            "name": plandata['name'],
-            "note": plandata['note'],
-            "tags": plandata['tags'],
-            "fid": plandata['fid'],
-            "status": plandata["status"],
+            "name": plan_data['name'],
+            "note": plan_data['note'],
+            "tags": plan_data['tags'],
+            "fid": plan_data['fid'],
+            "status": plan_data["status"],
             "reminder_id": 0,
-            "reminder": reminderdata,
+            "reminder": reminder_data,
             "reminder_infos": []
         }
 
         assert self._owner is not None
-        tid = cast(int, self._owner.process_message("NewTodo", tododata=new_todo, plandata=plandata, reminderdata=reminderdata))
+        tid = cast(int, self._owner.process_message("NewTodo", tododata=new_todo, plandata=plan_data, reminderdata=reminder_data))
 
         self._todos_data[tid] = new_todo
 
@@ -279,7 +281,7 @@ class TodayTodoPage(BaseTodoPage):
         del self._todos_data[todo_id]
 
         # Save and refresh
-        # self.save_todos()
+        _ = self.owner.process_message("DeleteTodo", tid=todo_id)
         self.render_todo_list()
         # self.update_stats()
 
@@ -295,7 +297,7 @@ class TodayTodoPage(BaseTodoPage):
         self._todo_entry.insert(0, self._placeholder_text)
         _ = self._todo_entry.config(fg=COLORS["placeholder"])
 
-        self._scrollable_frame.control.focus()
+        self._content_frame.control.focus()
 
         if not self._editing_todo_id:
             return True
@@ -314,12 +316,12 @@ class TodayTodoPage(BaseTodoPage):
     #         _ = self._stats_label.config(text=self.get_stats_text())
 
     def _setup_entry_placeholder(self, entry: tk.Entry, placeholder: str) -> None:
-        def on_focus_in(event: tk.Event) -> None:
+        def on_focus_in(_0: tk.Event) -> None:
             if entry.get() == placeholder:
                 entry.delete(0, tk.END)
                 _ = entry.config(fg=COLORS["primary_text"])
 
-        def on_focus_out(event: tk.Event) -> None:
+        def on_focus_out(_0: tk.Event) -> None:
             if not entry.get().strip():
                 entry.insert(0, placeholder)
                 _ = entry.config(fg=COLORS["placeholder"])
@@ -335,11 +337,11 @@ class TodayTodoPage(BaseTodoPage):
             self._drag_placeholder.destroy()
 
         # tudu_items: list[tk.Frame] = [w for w in self._todo_container.winfo_children() if hasattr(w, "todo_id")]
-        tudu_items = [w for w in self._todo_container.winfo_children() if hasattr(w, "todo_id")]
+        tudu_items = [w for w in self._todos_container.winfo_children() if hasattr(w, "todo_id")]
         ref_index: int = tudu_items.index(reference_item) if reference_item in tudu_items else 0
 
         self._drag_placeholder = tk.Frame(
-            self._todo_container, bg=COLORS["drag_placeholder"],
+            self._todos_container, bg=COLORS["drag_placeholder"],
             height=SWIPE_CONFIG["placeholder_height"], width=400
         )
         if ref_index < len(tudu_items):
@@ -350,7 +352,7 @@ class TodayTodoPage(BaseTodoPage):
             return
 
         # tudu_items: list[tk.Frame] = [w for w in self._todo_container.winfo_children() if hasattr(w, "todo_id")]
-        tudu_items = [w for w in self._todo_container.winfo_children() if hasattr(w, "todo_id")]
+        tudu_items = [w for w in self._todos_container.winfo_children() if hasattr(w, "todo_id")]
         if 0 <= target_index < len(tudu_items):
             self._drag_placeholder.pack_forget()
             self._drag_placeholder.pack(fill="x", pady=0, before=tudu_items[target_index])
@@ -361,7 +363,7 @@ class TodayTodoPage(BaseTodoPage):
 
         # Find nearest todo item
         # tudu_items: list[tk.Frame] = [w for w in self._todo_container.winfo_children() if hasattr(w, "todo_id")]
-        tudu_items = [w for w in self._todo_container.winfo_children() if hasattr(w, "todo_id")]
+        tudu_items = [w for w in self._todos_container.winfo_children() if hasattr(w, "todo_id")]
         current_y: int = self._wrapper.winfo_y() + SWIPE_CONFIG["placeholder_height"] // 2
 
         nearest_index: int = -1
@@ -388,7 +390,7 @@ class TodayTodoPage(BaseTodoPage):
 
         # Get current order of todo items
         # tudu_items: list[tk.Frame] = [w for w in self._todo_container.winfo_children() if hasattr(w, "todo_id")]
-        tudu_items = [w for w in self._todo_container.winfo_children() if hasattr(w, "todo_id")]
+        tudu_items = [w for w in self._todos_container.winfo_children() if hasattr(w, "todo_id")]
         placeholder_index: int = tudu_items.index(self._drag_placeholder) if self._drag_placeholder in tudu_items else -1
 
         if placeholder_index == -1:
@@ -441,14 +443,21 @@ class TodayTodoPage(BaseTodoPage):
 
     #     return True
 
+    @on_message("DeleteTodo")
+    def on_delete_todo(self, **kwargs: object):
+        tid = cast(int, kwargs["tid"])
+        self.delete_todo_by_id(tid)
+
+        return True
+
     @on_message("CompleteTodo")
     def on_complete_todo(self, **kwargs: object):
         tudu = cast(Todo, kwargs["todo"])
         assert self._owner is not None
-        tododata = tudu["data"]
+        todo_data = tudu["data"]
         now = datetime.datetime.now()
         reminder_idx = tudu["reminder_idx"]
-        reminder_info = tododata["reminder_infos"][reminder_idx]
+        reminder_info = todo_data["reminder_infos"][reminder_idx]
 
         # Mark complete
         tid = tudu["tid"]
@@ -464,7 +473,7 @@ class TodayTodoPage(BaseTodoPage):
         # Next reminder
         reminder_idx = -1
         now = datetime.datetime.now()
-        reminder_infos = tododata["reminder_infos"]
+        reminder_infos = todo_data["reminder_infos"]
         for idx in range(tudu["reminder_idx"] + 1, len(reminder_infos)):
             if not reminder_infos[idx]["completed"]:
                 clock_time = reminder_infos[idx]["clock_time"]

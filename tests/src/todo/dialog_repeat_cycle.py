@@ -205,7 +205,7 @@ class RepeatCycleDlg(tkDialogCtrl):
         self._configure_styles()
 
         cycle_info = cast(str, kwargs["cycle_info"])
-        lbl = cast(LabelCtrl, self.get_control(idctrl="lblInfoRepeatCycle"))
+        lbl = cast(LabelCtrl, self.get_control("lblInfoRepeatCycle"))
         lbl.set_text(cycle_info)
 
         frm_week = cast(FrameCtrl, self.get_control("frmWeekCustomRepeatCycle"))
@@ -226,7 +226,7 @@ class RepeatCycleDlg(tkDialogCtrl):
         val = cast(int, kwargs["val"])
         lbl_every = cast(LabelCtrl, self.get_control("lblSelEveryRepeatCycle"))
         lbl_every.set_text(str(val))
-        lbl_info = cast(LabelCtrl, self.get_control(idctrl="lblInfoRepeatCycle"))
+        lbl_info = cast(LabelCtrl, self.get_control("lblInfoRepeatCycle"))
         if val == 0:
             lbl_info.set_text("Never")
         else:

@@ -154,7 +154,7 @@ class HourTab(WinBasic):
                         reminderdata["cycbgn_dtime"], reminderdata["cycend_dtime"],
                         ActTyp.LOCK_SCREEN)
 
-    def _get_imagepath(self, group: int, index: int):
+    def _get_image_path(self, iid: IconTuple):
         """ _summary_
 
         Args:
@@ -164,19 +164,7 @@ class HourTab(WinBasic):
         Returns:
             _type_: _description_
         """
-        return self._images_dict[group].get(index, "CircleFlagsUsBetsyRoss.png")
-
-    def show_selclockdlg(self, owner: Container | None = None,
-            x: int = 0, y: int = 0, **kwargs: object):
-        """ _summary_
-        Args:
-            owner (type): _description_
-            x (type): _description_
-            y (type): _description_
-            kwargs (type): _description_
-        """
-        self._selclock_dlg.do_show(owner, (x, y), **kwargs)
-        return self._reminder
+        return self._images_dict[iid.grpidx].get(iid.eleidx, "CircleFlagsUsBetsyRoss.png")
 
     def _selclockdlg_beforego(self, **kwargs: object):
         po(f"_selclockdlg_beforego: {kwargs}")
@@ -384,8 +372,9 @@ class HourTab(WinBasic):
     def on_show_selclock_dlg(self, **kwargs: object): # come from `EditHourDlg` or <-`HourDetailDlg`<-`EditHourDlg`
         owner = cast(Container, kwargs.pop("owner"))
         x, y = cast(tuple[int, int], kwargs["mousepos"])
+        self._selclock_dlg.do_show(owner, (x, y), **kwargs)
 
-        return self.show_selclockdlg(owner, x, y, **kwargs)
+        return self._reminder
 
     @on_message("ShowSelScheduleDlg") # come from `EditHourDlg` or <-`HourDetailDlg`<-`EditHourDlg`
     def on_show_selschedule_dlg(self, **kwargs: object): # come from `EditHourDlg` or <-`HourDetailDlg`<-`EditHourDlg`
@@ -395,7 +384,7 @@ class HourTab(WinBasic):
         return self.show_selscheduledlg(owner, x, y, **kwargs)
 
     @on_message("RecordHour")  # come from `RecordHourDlg`
-    def on_record(self, **kwargs: object):  # come from `RecordHourDlg`
+    def on_record_hour(self, **kwargs: object):  # come from `RecordHourDlg`
         hid = cast(int, kwargs["hid"])
         strt_dtime = cast(datetime.datetime, kwargs["strt_dtime"])
         duration = cast(int, kwargs["duration"])
@@ -423,14 +412,12 @@ class HourTab(WinBasic):
 
         return True
 
-    @on_message("changeItemImage") # come from <-`HourDetailDlg`<-`EditHourDlg`
+    @on_message("ChangeItemImage") # come from <-`HourDetailDlg`<-`EditHourDlg`
     def on_change_item_image(self, **kwargs: object): # come from <-`HourDetailDlg`<-`EditHourDlg`
         hid = cast(int, kwargs["hid"])
-        grp = cast(int, kwargs["group"])
-        idx = cast(int, kwargs["index"])
-        image_path = self._get_imagepath(grp, idx)
+        iid = cast(IconTuple, kwargs["iid"])
+        image_path = self._get_image_path(iid)
         self._hour_items[hid].update_attrib("image", image_path)
-        iid = IconTuple(grp, idx)
         _ = self._hours_db.modify_plan(hid, iid=iid)
 
         return True
@@ -513,7 +500,7 @@ class HourTab(WinBasic):
 
         return True
 
-    @on_message("deleteItem")
+    @on_message("DeleteItem")
     def on_del_item(self, **kwargs: object):  # come from <-`HourDetailDlg`<-`EditHourDlg`
         hid = cast(int, kwargs["hid"])
         detail = self._hours_db.get_plandata(hid)
@@ -522,11 +509,8 @@ class HourTab(WinBasic):
         if len(children) > 0:
             return False, f"Couldn't delete {detail['name']} wtih children"
 
-        self.delete_control(f"frmItem{hid}")
-        self.delete_control(f"btnItem{hid}")
-        self.delete_control(f"lblItem{hid}")
-        self.delete_control(f"btnClock{hid}")
-        self.delete_control(f"lblSum{hid}")
+        self._hour_items[hid].delete()
+
         fid = detail["fid"]
         if fid == -1:
             self.delete_control(f"frmGroup{hid}")
@@ -539,6 +523,7 @@ class HourTab(WinBasic):
     def on_open_new_hour(self, **kwargs: object):
         x, y = cast(tuple[int, int], kwargs["mousepos"])
         self.show_edithourdlg(self, x+20, y+20, fid=-1, hid=0)
+
         return True
 
     @on_message("NewHour")
@@ -561,21 +546,24 @@ class HourTab(WinBasic):
     def on_get_hour_detail(self, **kwargs: object):
         hid = cast(int, kwargs["hid"])
         plan_data = self._hours_db.get_plandata(hid)
+
         return plan_data
 
     @on_message("GetChildren")
     def on_get_children(self, **kwargs: object):
         hid = cast(int, kwargs["hid"])
+
         return self._hours_db.get_children(hid)
 
-    @on_message("getImagePath") # come from `HourDetailDlg`
+    @on_message("GetImagePath") # come from `HourDetailDlg`
     def on_get_image_path(self, **kwargs: object):
-        group = cast(int, kwargs["group"])
-        index = cast(int, kwargs["index"])
-        return self._get_imagepath(group, index)
+        iid = cast(IconTuple, kwargs["iid"])
 
-    @on_message("getImagesDict")   # come from `EditHourDlg`
+        return self._get_image_path(iid)
+
+    @on_message("GetImagesDict")   # come from `EditHourDlg`
     def on_get_images_dict(self, **_: object):
+
         return self._images_dict
 
     @on_message("DeleteFatherCtrl")    # come from `TimeDatabase`
