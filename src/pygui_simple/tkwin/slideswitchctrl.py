@@ -366,7 +366,7 @@ class SlideSwitchCtrl(tkControl):
     def on_state_changed(self, state: bool):
         if self._watch_switch:
             _ = self.owner.process_message(idmsg=self._idmsg,
-                id=self._idself, val=state, source=None, deliverer=None, **self._kwargs)
+                id=self._idself, val=state, **self._kwargs)
 
         # Trigger callback if state changed
         if self._callback:

@@ -74,7 +74,7 @@ class PicsListviewCtrl(tkControl):
 
         if self._watch_select:
             _ = self.owner.process_message(self._idmsg,
-                id=self._idself, iid=(self._grp_seld, self._idx_seld), source=None, deliverer=None, **self._kwargs)
+                id=self._idself, iid=(self._grp_seld, self._idx_seld), **self._kwargs)
 
     def get_selected(self) -> tuple[int, int]:
         return self._grp_seld, self._idx_seld
