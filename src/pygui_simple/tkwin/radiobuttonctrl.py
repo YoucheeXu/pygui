@@ -30,6 +30,7 @@ class RadiobuttonCtrl(tkControl):
             return self._variable.get()
         return None
 
+
 @WidgetRegistry.register("Radiobutton")
 class tkRadiobuttonCtrl(RadiobuttonCtrl):
     def __init__(self, parent: Widget, ctrl_cfg: et.Element, owner: WinBasic):
@@ -56,5 +57,8 @@ class tkRadiobuttonCtrl(RadiobuttonCtrl):
 
         variable = cast(tk.IntVar, owner.__dict__[vartext])
         _ = self.control.configure(
-			value=value,
-            command=lambda: owner.process_message(vartext, event="Changed", val=variable.get()))
+            value=value,
+            command=lambda: owner.process_message(
+                vartext, event="Changed", val=variable.get()
+            ),
+        )
